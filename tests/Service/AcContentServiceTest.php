@@ -39,9 +39,15 @@ final class AcContentServiceTest extends TestCase
         $this->filesystem->mkdir(Path::join($this->contentDir, 'cars', 'test_car_b', 'ui'));
         $this->filesystem->mkdir(Path::join($this->contentDir, 'cars', 'test_car_a'));
 
-        $this->filesystem->mkdir(Path::join($this->contentDir, 'tracks', 'test_track_multi', 'test_layout_b'));
-        $this->filesystem->mkdir(Path::join($this->contentDir, 'tracks', 'test_track_multi', 'test_layout_a'));
-        $this->filesystem->mkdir(Path::join($this->contentDir, 'tracks', 'test_track_single'));
+        // Laid out like real content: each layout of a multi-layout track has its own data/ next to
+        // folders shared at the track level, and a single-layout track has only its asset folders.
+        $this->filesystem->mkdir(Path::join($this->contentDir, 'tracks', 'test_track_multi', 'test_layout_b', 'data'));
+        $this->filesystem->mkdir(Path::join($this->contentDir, 'tracks', 'test_track_multi', 'test_layout_a', 'data'));
+        $this->filesystem->mkdir(Path::join($this->contentDir, 'tracks', 'test_track_multi', 'skins'));
+        $this->filesystem->mkdir(Path::join($this->contentDir, 'tracks', 'test_track_multi', 'ui'));
+        foreach (['ai', 'data', 'skins', 'ui'] as $assetFolder) {
+            $this->filesystem->mkdir(Path::join($this->contentDir, 'tracks', 'test_track_single', $assetFolder));
+        }
 
         $this->filesystem->mkdir(Path::join($this->contentDir, 'weather', 'test_weather_b'));
         $this->filesystem->mkdir(Path::join($this->contentDir, 'weather', 'test_weather_a'));
@@ -62,12 +68,12 @@ final class AcContentServiceTest extends TestCase
         self::assertSame(['test_weather_a', 'test_weather_b'], $this->acContentService->weather());
     }
 
-    public function test_track_layouts_lists_the_layout_subfolders_sorted(): void
+    public function test_track_layouts_lists_only_the_layout_subfolders_sorted(): void
     {
         self::assertSame(['test_layout_a', 'test_layout_b'], $this->acContentService->trackLayouts('test_track_multi'));
     }
 
-    public function test_a_track_without_layout_subfolders_yields_an_empty_list(): void
+    public function test_a_single_layout_track_does_not_list_its_asset_folders_as_layouts(): void
     {
         self::assertSame([], $this->acContentService->trackLayouts('test_track_single'));
     }

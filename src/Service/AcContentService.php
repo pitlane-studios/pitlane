@@ -61,7 +61,12 @@ final readonly class AcContentService implements AcContentServiceInterface
             return [];
         }
 
-        return $this->folderNames($trackDir);
+        // A layout is a subfolder with its own data/; a single-layout track keeps its assets (ai/, data/,
+        // skins/, ui/) at the top level, and a multi-layout track shares some of them there too.
+        return array_values(array_filter(
+            $this->folderNames($trackDir),
+            fn (string $folderName): bool => $this->filesystem->exists(Path::join($trackDir, $folderName, 'data')),
+        ));
     }
 
     /**

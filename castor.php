@@ -254,8 +254,8 @@ function seedContent(): void
         'cars/test_car_a',
         'cars/test_car_b',
         'tracks/test_track_a',
-        'tracks/test_track_b/test_layout_a',
-        'tracks/test_track_b/test_layout_b',
+        'tracks/test_track_b/test_layout_a/data',
+        'tracks/test_track_b/test_layout_b/data',
         'weather/test_weather_clear',
         'weather/test_weather_rain',
     ];
