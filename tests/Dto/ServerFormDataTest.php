@@ -62,7 +62,7 @@ final class ServerFormDataTest extends TestCase
         self::assertFalse($serverFormData->dynamicTrack);
         self::assertSame(100, $serverFormData->trackGrip);
         self::assertTrue($serverFormData->tcpNoDelay);
-        self::assertTrue($serverFormData->registerToLobby);
+        self::assertFalse($serverFormData->registerToLobby);
     }
 
     public function test_to_server_maps_every_field(): void

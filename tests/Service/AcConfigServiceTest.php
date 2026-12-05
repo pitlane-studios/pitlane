@@ -113,6 +113,7 @@ final class AcConfigServiceTest extends TestCase
             HTTP_PORT=8081
             MAX_CLIENTS=20
             REGISTER_TO_LOBBY=1
+            LOOP_MODE=1
             TCP_NODELAY=1
 
             [RACE]
