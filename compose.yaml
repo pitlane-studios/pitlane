@@ -20,6 +20,8 @@ services:
       # daemon, which resolves game-container bind sources on the host — so it needs the real host path,
       # not the in-container one. ${PWD} is the repo root where docker compose is invoked.
       AC_SERVERS_HOST_DIR: "${PWD}/var/ac-servers"
+      # Same for the content dir every game container mounts read-only at /ac-server/content.
+      AC_CONTENT_HOST_DIR: "${PWD}/var/ac-content"
     networks:
       - default
       - pitlane

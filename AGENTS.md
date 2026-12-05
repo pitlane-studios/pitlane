@@ -6,7 +6,7 @@ Guidance for working in this repository. Path-specific conventions live under `.
 
 Pitlane is a Symfony web application for running and administering **Assetto Corsa dedicated servers**. Each game server is a Docker container built from `ac-server/Dockerfile`; Pitlane drives them through the Docker daemon (mounted `/var/run/docker.sock`) and presents a Twig UI to create, start, stop, and configure them.
 
-`ac-server/Dockerfile` fetches only the dedicated-server binary (via SteamCMD, see `docs/decisions/steamcmd-ac-server-build.md`) — it never bakes in base game content. Tracks/cars/weather require Assetto Corsa ownership separately from the server binary and are supplied at container runtime from an operator-managed host directory (`AC_CONTENT_DIR`) instead; see `castor content:seed` below and `AcContentServiceInterface`.
+`ac-server/Dockerfile` fetches only the dedicated-server binary (via SteamCMD, see `docs/decisions/steamcmd-ac-server-build.md`) — it never bakes in base game content. Tracks/cars/weather require Assetto Corsa ownership separately from the server binary and are supplied at container runtime from an operator-managed host directory (`AC_CONTENT_DIR`), which `DockerService` mounts read-only at `/ac-server/content` (bind source `AC_CONTENT_HOST_DIR`); see `castor content:seed` below and `AcContentServiceInterface`. Neither SteamCMD nor `acServer` runs under Docker Desktop on Apple Silicon, so arm64 hosts and CI swap in the placeholder `ac-server/stub/acServer` through the `ac-server-files` build context.
 
 Dependency versions are whatever `composer.json` declares — read it there rather than trusting numbers copied into docs.
 
@@ -25,7 +25,7 @@ Task automation goes through Castor:
 
 - `castor setup` — first-run bootstrap (build images, start services, build assets, load fixtures)
 - `castor up` / `castor down` — start / tear down the dev stack
-- `castor build` — rebuild the Docker images from scratch
+- `castor build` — rebuild the Docker images from scratch; the game-server image needs `STEAM_USER`/`STEAM_PASSWORD` (an account owning Assetto Corsa) and falls back to the placeholder `acServer` on arm64 or without them
 - `castor tailwind` — watch and rebuild the Tailwind CSS during development
 - `castor fixtures` — reset the database and load dev fixtures (see `.claude/rules/fixtures.md`); `castor fixtures:append` loads without resetting
 - `castor content:seed` — fill `AC_CONTENT_DIR` with non-copyright placeholder AC content (cars, tracks, weather) for local dev
@@ -51,7 +51,7 @@ Task automation goes through Castor:
 - `templates/` — Twig views, laid out to follow the controllers
 - `migrations/` — Doctrine migrations
 - `tests/` — PHPUnit tests, one-to-one with `src/`
-- `ac-server/` — Dockerfile for the managed game-server image
+- `ac-server/` — Dockerfile for the managed game-server image, plus `stub/` (placeholder `acServer`)
 
 ## Commits
 

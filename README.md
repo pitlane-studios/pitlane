@@ -64,15 +64,21 @@ a machine you control and keep the dashboard off the public internet.
 
 ### Assetto Corsa server files
 
-Pitlane does not ship the Assetto Corsa dedicated server. The working image is
-built from files you supply: place `acServer`, `system/` and `content/` in
-`ac-server/` (they are gitignored). Without them `castor build` skips the
-game-server image, and starting a server will not work.
+Pitlane does not ship the Assetto Corsa dedicated server. `castor build`
+downloads it with SteamCMD, which needs a Steam account that owns Assetto Corsa
+(anonymous downloads are refused). Export the credentials before building:
 
-This step goes away with
-[#82](https://github.com/pitlane-studios/pitlane/issues/82): the image will be
-built with SteamCMD from a Steam account that owns Assetto Corsa. A draft lives
-in `ac-server/Dockerfile.steamcmd`; it is not wired in yet.
+```bash
+read -s STEAM_USER; read -s STEAM_PASSWORD; export STEAM_USER STEAM_PASSWORD
+castor build
+```
+
+They reach the build as BuildKit secrets and are never stored in the image. The
+build cannot answer a Steam Guard code prompt, so use an account that logs in
+without one.
+Without both variables, or on an arm64 host such as an Apple Silicon Mac where
+neither SteamCMD nor the server binary runs, `castor build` builds a placeholder
+image instead: servers start, stop and log, but no game server runs.
 
 ## Getting started
 
@@ -82,8 +88,8 @@ in `ac-server/Dockerfile.steamcmd`; it is not wired in yet.
   image is `linux/amd64`.
 - [Castor](https://castor.jolicode.com/), the task runner.
 - No PHP or Symfony CLI on the host: everything runs in containers.
-- The Assetto Corsa dedicated server files described above (optional if you
-  only want to explore the UI).
+- A Steam account that owns Assetto Corsa, to download the dedicated server
+  (optional if you only want to explore the UI).
 
 ### Install
 
@@ -141,8 +147,9 @@ ac-content/
 For local development, `castor content:seed` fills `AC_CONTENT_DIR` with
 placeholder, non-copyright content so the forms have something to show.
 
-Today the game-server image also bakes in `ac-server/content/` at build time,
-so a car or track must be present in both places to be usable.
+Every game server mounts this directory read-only as its `content/`. The Docker
+daemon resolves the mount on the host, so Pitlane passes the directory's host
+path, `AC_CONTENT_HOST_DIR`; the dev compose stack sets it for you.
 
 ### Your first server
 
