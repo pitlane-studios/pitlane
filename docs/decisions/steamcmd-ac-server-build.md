@@ -1,6 +1,8 @@
 # Legal ac-server image build via SteamCMD
 
-- Status: Accepted (Phases 1–3 done; real-account build on amd64 pending)
+- Status: Accepted (Phases 1–3 done; real-account build validated on
+  2026-12-05 on real amd64 hardware, which needed a platform override,
+  see "Real amd64 validation")
 - Date: 2026-09-11
 - Issue: [#82](https://github.com/pitlane-studios/pitlane/issues/82)
 - Depends on: [#81](https://github.com/pitlane-studios/pitlane/issues/81)
@@ -125,14 +127,19 @@ throwaway `.github/workflows/steamcmd-validate.yml`, since removed),
   credentials from `--mount=type=secret` files instead (see the file
   for the exact mechanism) — keep that fix regardless of which host
   ends up running Phase 1.
-- **Also found:** `docker build`'s log doesn't reliably show SteamCMD's
-  own output (steamcmd writes progress with `\r`, not `\n`; BuildKit's
-  line-buffered log can drop everything written before a process exits
-  quickly), even with `--progress=plain`. For any future interactive
-  debugging of a steamcmd login/Guard-code flow, use `docker run -it`
-  into a plain container and run `steamcmd.sh` directly rather than
-  through `docker build`.
-- **Phase 1 RESOLVED, 2026-09-28**, via a side channel that needed
+- **Also found, under emulation:** `docker build`'s log didn't
+  reliably show SteamCMD's own output (steamcmd writes progress with
+  `\r`, not `\n`; BuildKit's line-buffered log can drop everything
+  written before a process exits quickly), even with
+  `--progress=plain`. **Amended 2026-12-05:** on real amd64 with plain
+  progress (non-TTY) the log showed every SteamCMD line, so this is not
+  a general limitation (see "Real amd64 validation"). For interactive
+  debugging of a login/Guard-code flow, `docker run -it` into a plain
+  container and running `steamcmd.sh` directly is still the way to
+  answer a prompt.
+- **Phase 1 side-channel result, 2026-09-28** (originally framed as
+  "RESOLVED"; its no-override conclusion was **superseded on
+  2026-12-05**, see "Real amd64 validation"), via a side channel that needed
   neither Docker nor Linux emulation: **macOS-native SteamCMD**
   (`brew install --cask steamcmd`) can download files for any platform
   without running them, so it was used purely to inspect what AppID
@@ -144,26 +151,31 @@ throwaway `.github/workflows/steamcmd-validate.yml`, since removed),
     a foreign platform, not evidence the app lacks a Linux depot (the
     real amd64 CI run earlier used no override at all, on a genuine
     Linux host, and got past this stage cleanly to the "No subscription"
-    error — no "Invalid platform" there).
+    error — no "Invalid platform" there). **Superseded 2026-12-05:**
+    that reading was wrong. 302550 has no Linux platform entry, and the
+    CI run only looked clean because "No subscription" is checked
+    first.
   - `@sSteamCmdForcePlatformType windows` succeeded, and the downloaded
     tree contained **both** `acServer.exe` (confirmed `PE32 executable
     ... Intel 80386, for MS Windows`) **and** a plain `acServer`
     (confirmed `ELF 32-bit LSB executable, Intel 80386, ... statically
     linked`, built with Go). The depot bundles both platforms' binaries
     together rather than gating them behind the platform flag.
-  - **Conclusion: no platform override is needed in
+  - ~~**Conclusion: no platform override is needed in
     `Dockerfile.steamcmd` at all.** It runs on a genuine Linux host
     (the container itself), which auto-selects the matching platform by
-    default — exactly the path the earlier real-CI run already
-    exercised successfully up to the subscription check. Once that CI
-    run is repeated with an owning account's credentials, it should
-    receive the same bundle, including the Linux `acServer` this
-    project's `entrypoint.sh` already expects unchanged.
+    default.~~ **Superseded, 2026-12-05: wrong.** The real-CI run never
+    reached the platform check (it stopped at "No subscription", which
+    comes first). On real amd64 with an owning account the build fails
+    with `Invalid platform` until `+@sSteamCmdForcePlatformType windows`
+    is added. The bundle itself was as predicted: the Linux `acServer`
+    is in the Windows depot. See "Real amd64 validation".
   - Being a statically-linked Go binary also means the Dockerfile's
     `lib32gcc-s1`/`lib32stdc++6` runtime packages, needed for the
     *old* handwritten `acServer` this repo previously used, may be
-    unnecessary for this one — worth confirming when a real build
-    finally runs it, but not blocking.
+    unnecessary for this one. **Confirmed 2026-12-05 and dropped from
+    the runtime stage** (the SteamCMD stage keeps them, SteamCMD itself
+    is 32-bit).
   - The downloaded tree also carries Windows-only files
     (`acServer.exe`, `acServerManager.exe`, `.pdb`, `.bat`) alongside
     the Linux ones — Phase 2 should prune those from the final image
@@ -289,9 +301,81 @@ stop, restart and logs flows work end to end without a game server.
   required check. Steam credentials never go to GitHub, so CI cannot
   run the SteamCMD stage:
   the real build is checked by hand with `castor build` on an amd64
-  host, with an owning account's credentials.
+  host, with an owning account's credentials (done 2026-12-05, see
+  "Real amd64 validation").
 - Running the real server on a Mac needs full-system x86 emulation
   (e.g. Colima `--arch x86_64`, untested) or a remote amd64 Docker host.
+
+### Real amd64 validation — 2026-12-05
+
+The real SteamCMD build was run on genuine amd64 hardware (Windows 10
+tower, Docker Desktop 4.101.0 with the WSL2 backend, Ubuntu 26.04 WSL
+distro, x86_64) with a Steam account that owns Assetto Corsa.
+
+1. **The Dockerfile from #305 (no platform override) fails.** Login
+   works. The account is protected by a Steam Guard mobile
+   authenticator: SteamCMD printed `This account is protected by a
+   Steam Guard mobile authenticator`, then `Waiting for confirmation...`
+   until the owner approved the sign-in in the Steam mobile app, then
+   `Waiting for user info...OK`. The install then failed (steamcmd exit
+   code 8):
+
+   ```text
+   ERROR! Failed to install app '302550' (Invalid platform)
+   ```
+
+2. **Forcing the platform fixes it.** Adding
+   `+@sSteamCmdForcePlatformType windows` before
+   `+force_install_dir /ac-server` gives:
+
+   ```text
+   Success! App '302550' fully installed.
+   ```
+
+   The resulting image holds the native `acServer` (5,650,235 bytes,
+   first bytes `7f 45 4c 46`, ELF32, i386), plus `system/`,
+   `blacklist.txt`, `logs/`, `results/` and `setups/`. It holds none of
+   `content/`, `steamapps/`, `manager/` or `presets/`. The
+   `org.opencontainers.image.created` label was set (RFC 3339).
+3. **Why.** AppID 302550 only has a Windows platform entry on Steam.
+   Its Windows depot carries the Linux ELF `acServer` too, which is why
+   the macOS-native run with `windows` forced found both binaries. The
+   earlier anonymous CI run never reached the platform check: it
+   stopped at `No subscription`, which comes first. So "no platform
+   override is needed" was wrong, and a Linux host does not
+   auto-select a matching platform for this app.
+4. **Real content mounts and runs.** A server started from Pitlane,
+   with real content copied into `AC_CONTENT_DIR` (track `magione`, car
+   `abarth500`, weather `3_clear`), loaded the track from the read-only
+   mount. The log showed:
+
+   ```text
+   Assetto Corsa Dedicated Server v1.15
+   TRACK=magione
+   CHECKSUM: content/tracks/magione/data/surfaces.ini=…
+   Starting TCP listener at port 9600
+   Starting HTTP server on port 9608
+   ```
+
+   `/INFO` returned JSON naming magione, and an Assetto Corsa client
+   (Content Manager) joined over LAN and drove. `docker stop` took
+   about 0.5 s: `acServer` exits on `SIGTERM` (exit code 2).
+5. **The runtime stage needs no i386 packages.** `ldd /ac-server/acServer`
+   prints `not a dynamic executable`. Copied into a bare
+   `debian:bookworm-slim` with no `/lib32` and no lib32/i386 packages,
+   the binary started, loaded magione and opened TCP/HTTP. The
+   Dockerfile drops them from the runtime stage; the SteamCMD stage
+   keeps them.
+6. **BuildKit showed all SteamCMD output.** With `castor setup` output
+   piped through `tee` (non-TTY, so plain progress), the log held every
+   SteamCMD line: the Guard wait, the error and the success. The
+   earlier "log doesn't reliably show SteamCMD's output" finding was an
+   emulation artifact.
+
+**Steam Guard.** A build cannot answer a prompt for an emailed Steam
+Guard code. A mobile-authenticator confirmation does work: approve the
+sign-in in the Steam app while the build waits. Every build asks again,
+since `--no-cache-filter steamcmd` reruns the stage.
 
 ### Contingency: Windows-only binary
 
@@ -311,16 +395,19 @@ If Phase 1 shows 302550 only ships `acServer.exe`:
 
 ## Verification
 
-- `castor build`, with an owning account's `STEAM_USER` and
-  `STEAM_PASSWORD` on an amd64 host, succeeds from a clean clone with
-  nothing manually placed in `ac-server/`.
+- Run and passed 2026-12-05 (with the platform fix): `castor build`,
+  with an owning account's `STEAM_USER` and `STEAM_PASSWORD` on an
+  amd64 host, succeeds from a clean clone with nothing manually placed
+  in `ac-server/`. A Steam Guard mobile confirmation has to be
+  approved during the build.
 - `castor build` no longer prints the "Skipping ac-server:latest build"
   warning and does not require any file present in `ac-server/`.
 - On an arm64 host, `castor build` produces the placeholder image, and
   a server started from Pitlane logs the placeholder line and stops
   without waiting out the `docker stop` timeout.
-- On an amd64 host with the real image, a server whose track is in
-  `AC_CONTENT_DIR` starts and loads it from the mounted directory.
+- Run and passed 2026-12-05: on an amd64 host with the real image, a
+  server whose track is in `AC_CONTENT_DIR` starts and loads it from
+  the mounted directory (`magione`, joined by a client over LAN).
 - `DockerService` tests exercise the Docker Engine API, not the
   Dockerfile. Only the container create payload changed (the content
   bind, Phase 3), and `DockerServiceTest` asserts it.
