@@ -1,0 +1,198 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" font-family="ui-monospace, Menlo, monospace" font-size="12">
+  <title>Pitlane — Fleet view (desktop) — low-fidelity wireframe</title>
+  <style>
+    text { fill: #000; }
+    .b { font-weight: bold; }
+    .s { font-size: 10px; }
+    .m { font-size: 11px; }
+    .n { font-size: 15px; font-weight: bold; }
+    .h { font-size: 22px; font-weight: bold; }
+    .big { font-size: 26px; font-weight: bold; }
+    .w { fill: #fff; }
+    .box { fill: #fff; stroke: #000; stroke-width: 1; }
+    .thick { fill: #fff; stroke: #000; stroke-width: 2.5; }
+    .dash { fill: #fff; stroke: #000; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .solid { fill: #000; stroke: #000; }
+    .rule { stroke: #000; stroke-width: 1; }
+    .co circle { fill: #000; }
+    .co text { fill: #fff; font-size: 11px; font-weight: bold; text-anchor: middle; }
+  </style>
+  <defs>
+    <pattern id="seg" width="11" height="10" patternUnits="userSpaceOnUse">
+      <rect x="0.5" y="0.5" width="7" height="9" fill="#fff" stroke="#000" stroke-width="1"/>
+    </pattern>
+    <pattern id="segOn" width="11" height="10" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="8" height="10" fill="#000"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="900" fill="#fff"/>
+  <!-- Browser frame -->
+  <rect class="box" x="20" y="20" width="1160" height="770"/>
+
+  <!-- 1 · App bar -->
+  <rect class="box" x="56" y="32" width="110" height="28"/>
+  <text class="b" x="111" y="51" text-anchor="middle">PITLANE</text>
+  <text class="b" x="190" y="51">SERVERS</text>
+  <line x1="190" y1="66" x2="254" y2="66" stroke="#000" stroke-width="3"/>
+  <text x="284" y="51">CONTENT</text>
+  <text x="370" y="51">USERS</text>
+  <text x="490" y="51">ACTIVITY</text>
+  <text x="576" y="51">SETTINGS</text>
+  <text x="930" y="51">? HELP</text>
+  <rect class="box" x="1000" y="32" width="160" height="28"/>
+  <rect class="solid" x="1004" y="36" width="34" height="20"/>
+  <text class="b s w" x="1021" y="50" text-anchor="middle">SAC</text>
+  <text x="1046" y="51">Sacha ▾</text>
+  <line class="rule" x1="20" y1="72" x2="1180" y2="72"/>
+  <g class="co"><circle cx="34" cy="46" r="10"/><text x="34" y="50">1</text></g>
+
+  <!-- 2 · System banner (conditional) -->
+  <rect class="dash" x="56" y="84" width="1104" height="34"/>
+  <text x="70" y="105">⚠ Docker is not responding. Statuses unknown, actions disabled.</text>
+  <text class="b" x="660" y="105">VIEW SYSTEM HEALTH →</text>
+  <text class="s" x="1150" y="105" text-anchor="end">conditional</text>
+  <g class="co"><circle cx="34" cy="101" r="10"/><text x="34" y="105">2</text></g>
+
+  <!-- 3 · Page header -->
+  <text class="h" x="56" y="158">SERVERS</text>
+  <rect class="solid" x="980" y="136" width="180" height="32"/>
+  <text class="b w" x="1070" y="157" text-anchor="middle">+ NEW SERVER</text>
+  <text class="s" x="970" y="157" text-anchor="end">owner / admin</text>
+  <g class="co"><circle cx="34" cy="152" r="10"/><text x="34" y="156">3</text></g>
+
+  <!-- 4 · Counters -->
+  <rect class="box" x="56" y="184" width="110" height="48"/><text class="b m" x="66" y="213">TOTAL</text>
+  <rect class="box" x="166" y="184" width="90" height="48"/><text class="big" x="246" y="218" text-anchor="end">6</text>
+  <rect class="box" x="276" y="184" width="110" height="48"/><text class="b m" x="286" y="213">RUNNING</text>
+  <rect class="box" x="386" y="184" width="90" height="48"/><text class="big" x="466" y="218" text-anchor="end">2</text>
+  <rect class="box" x="496" y="184" width="110" height="48"/><text class="b m" x="506" y="213">STOPPED</text>
+  <rect class="box" x="606" y="184" width="90" height="48"/><text class="big" x="686" y="218" text-anchor="end">2</text>
+  <rect class="thick" x="716" y="184" width="110" height="48"/><text class="b m" x="726" y="213">ERRORS</text>
+  <rect class="thick" x="826" y="184" width="90" height="48"/><text class="big" x="906" y="218" text-anchor="end">1</text>
+  <rect class="dash" x="936" y="184" width="134" height="48"/><text class="b m" x="946" y="206">DRIVERS</text><text class="b m" x="946" y="222">TODAY</text>
+  <rect class="dash" x="1070" y="184" width="90" height="48"/><text class="big" x="1150" y="218" text-anchor="end">47</text>
+  <text class="s" x="1160" y="246" text-anchor="end">planned widget #27</text>
+  <g class="co"><circle cx="34" cy="208" r="10"/><text x="34" y="212">4</text></g>
+
+  <!-- 5 · Toolbar: search, filters, sort -->
+  <rect class="box" x="56" y="256" width="340" height="32"/>
+  <text x="68" y="276">⌕ Search for a server, a track…</text>
+  <rect class="box" x="370" y="262" width="18" height="20"/><text class="m" x="379" y="276" text-anchor="middle">/</text>
+  <rect class="solid" x="416" y="256" width="80" height="32"/><text class="b m w" x="456" y="276" text-anchor="middle">ALL 6</text>
+  <rect class="box" x="496" y="256" width="110" height="32"/><text class="m" x="551" y="276" text-anchor="middle">RUNNING 2</text>
+  <rect class="box" x="606" y="256" width="100" height="32"/><text class="m" x="656" y="276" text-anchor="middle">STOPPED 2</text>
+  <rect class="box" x="706" y="256" width="110" height="32"/><text class="m" x="761" y="276" text-anchor="middle">ERROR 1</text>
+  <rect class="box" x="816" y="256" width="105" height="32"/><text class="m" x="868" y="276" text-anchor="middle">UNKNOWN 1</text>
+  <rect class="box" x="940" y="256" width="220" height="32"/><text class="m" x="952" y="276">SORT: PROBLEMS FIRST ▾</text>
+  <g class="co"><circle cx="34" cy="272" r="10"/><text x="34" y="276">5</text></g>
+
+  <!-- Column headers -->
+  <text class="s b" x="60" y="306">POS</text>
+  <text class="s b" x="100" y="306">ST</text>
+  <text class="s b" x="140" y="306">NAME</text>
+  <text class="s b" x="470" y="306">TRACK</text>
+  <text class="s b" x="760" y="306">STATUS</text>
+  <text class="s b" x="902" y="306">CPU</text>
+  <text class="s b" x="1150" y="306" text-anchor="end">DRIVERS</text>
+  <line class="rule" x1="56" y1="312" x2="1160" y2="312"/>
+
+  <!-- 6 · Row: error -->
+  <rect class="box" x="56" y="314" width="40" height="42"/><text class="n" x="76" y="341" text-anchor="middle">01</text>
+  <rect class="box" x="104" y="328" width="14" height="14" stroke-width="2"/>
+  <line x1="104" y1="328" x2="118" y2="342" stroke="#000" stroke-width="2"/><line x1="118" y1="328" x2="104" y2="342" stroke="#000" stroke-width="2"/>
+  <text class="n" x="140" y="341">GT3-SPA-NIGHT</text>
+  <text x="470" y="340">Spa-Francorchamps · GP</text>
+  <text class="b" x="760" y="340">ERROR</text>
+  <text x="902" y="340">—</text>
+  <text class="n" x="1150" y="341" text-anchor="end">0/24</text>
+  <line class="rule" x1="56" y1="358" x2="1160" y2="358"/>
+  <g class="co"><circle cx="34" cy="336" r="10"/><text x="34" y="340">6</text></g>
+
+  <!-- Row: unknown -->
+  <rect class="box" x="56" y="360" width="40" height="42"/><text class="n" x="76" y="387" text-anchor="middle">02</text>
+  <rect class="box" x="104" y="374" width="14" height="14" stroke-width="2"/><text class="b s" x="111" y="385" text-anchor="middle">?</text>
+  <text class="n" x="140" y="387">TOUGE-AKINA</text>
+  <text x="470" y="386">Akina · Downhill</text>
+  <text class="b" x="760" y="386">UNKNOWN</text>
+  <text x="902" y="386">—</text>
+  <text class="n" x="1150" y="387" text-anchor="end">—/12</text>
+  <line class="rule" x1="56" y1="404" x2="1160" y2="404"/>
+
+  <!-- 7 · Expanded row: running -->
+  <rect class="box" x="56" y="406" width="40" height="182"/><text class="n" x="76" y="433" text-anchor="middle">03</text>
+  <rect class="solid" x="104" y="420" width="14" height="14"/>
+  <text class="n" x="140" y="433">DRIFT-EBISU</text>
+  <text x="470" y="432">Ebisu · Minami</text>
+  <text class="b" x="760" y="432">RUNNING</text>
+  <rect x="902" y="420" width="110" height="10" fill="url(#seg)"/><rect x="902" y="420" width="33" height="10" fill="url(#segOn)"/>
+  <text class="n" x="1150" y="433" text-anchor="end">12/16</text>
+
+  <rect class="box" x="140" y="452" width="1020" height="124"/>
+  <text class="s b" x="152" y="472">PORTS</text>
+  <text x="152" y="498">TCP   9601</text><rect class="solid" x="262" y="488" width="10" height="10"/><text class="m" x="280" y="498">ACCESSIBLE</text>
+  <text x="152" y="520">UDP   9601</text><rect class="dash" x="262" y="510" width="10" height="10" stroke-width="1"/><text class="m" x="280" y="520">NOT PROBEABLE</text>
+  <text x="152" y="542">HTTP  8082</text><rect class="solid" x="262" y="532" width="10" height="10"/><text class="m" x="280" y="542">ACCESSIBLE</text>
+
+  <text class="s b" x="470" y="472">RESOURCES</text>
+  <text class="m" x="470" y="499">CPU</text>
+  <rect x="506" y="490" width="220" height="10" fill="url(#seg)"/><rect x="506" y="490" width="77" height="10" fill="url(#segOn)"/>
+  <text class="m" x="736" y="499">34 %</text>
+  <text class="m" x="470" y="519">RAM</text>
+  <rect x="506" y="510" width="220" height="10" fill="url(#seg)"/><rect x="506" y="510" width="110" height="10" fill="url(#segOn)"/>
+  <text class="m" x="736" y="519">512 / 1024 MB</text>
+  <text class="m" x="470" y="548">↻ Next restart: tomorrow 04:00</text>
+
+  <rect class="box" x="900" y="462" width="120" height="30"/><text class="b m" x="960" y="481" text-anchor="middle">■ STOP</text>
+  <rect class="box" x="1030" y="462" width="120" height="30"/><text class="b m" x="1090" y="481" text-anchor="middle">↻ RESTART</text>
+  <rect class="solid" x="900" y="502" width="250" height="30"/><text class="b m w" x="1025" y="521" text-anchor="middle">OPEN COCKPIT →</text>
+  <text class="s" x="900" y="556">Enter: open · Esc: collapse</text>
+  <line class="rule" x1="56" y1="590" x2="1160" y2="590"/>
+  <g class="co"><circle cx="34" cy="500" r="10"/><text x="34" y="504">7</text></g>
+
+  <!-- Row: running -->
+  <rect class="box" x="56" y="592" width="40" height="42"/><text class="n" x="76" y="619" text-anchor="middle">04</text>
+  <rect class="solid" x="104" y="606" width="14" height="14"/>
+  <text class="n" x="140" y="619">LEAGUE-MONZA</text>
+  <text x="470" y="618">Monza · GP</text>
+  <text class="b" x="760" y="618">RUNNING</text>
+  <rect x="902" y="610" width="110" height="10" fill="url(#seg)"/><rect x="902" y="610" width="66" height="10" fill="url(#segOn)"/>
+  <text class="n" x="1150" y="619" text-anchor="end">20/24</text>
+  <line class="rule" x1="56" y1="636" x2="1160" y2="636"/>
+
+  <!-- 8 · Row: stopped, hover state -->
+  <rect fill="none" stroke="#000" stroke-width="2.5" x="54" y="637" width="1108" height="45"/>
+  <rect class="box" x="56" y="639" width="40" height="41"/><text class="n" x="76" y="665" text-anchor="middle">05</text>
+  <rect class="box" x="104" y="652" width="14" height="14" stroke-width="2"/>
+  <text class="n" x="140" y="665">FREEROAM-NORDS</text>
+  <text x="470" y="664">Nordschleife · Tourist</text>
+  <text class="b" x="760" y="664">STOPPED</text>
+  <rect class="box" x="900" y="645" width="120" height="28"/><text class="b m" x="960" y="663" text-anchor="middle">▶ START</text>
+  <text class="s" x="1030" y="663">(hover)</text>
+  <text class="n" x="1150" y="665" text-anchor="end">—/32</text>
+  <line class="rule" x1="56" y1="682" x2="1160" y2="682"/>
+  <g class="co"><circle cx="34" cy="660" r="10"/><text x="34" y="664">8</text></g>
+
+  <!-- Row: not created -->
+  <rect class="box" x="56" y="684" width="40" height="42"/><text class="n" x="76" y="711" text-anchor="middle">06</text>
+  <rect class="dash" x="104" y="698" width="14" height="14" stroke-dasharray="3 2"/>
+  <text class="n" x="140" y="711">ENDURANCE-LM</text>
+  <text x="470" y="710">Le Mans · 24h</text>
+  <text class="b" x="760" y="710">NOT CREATED</text>
+  <text class="n" x="1150" y="711" text-anchor="end">—/40</text>
+  <line class="rule" x1="56" y1="728" x2="1160" y2="728"/>
+
+  <!-- 9 · Footer: data freshness -->
+  <text class="m" x="56" y="764">Updated 3 s ago · auto every 5 s</text>
+  <rect class="box" x="340" y="748" width="90" height="24"/><text class="b s" x="385" y="764" text-anchor="middle">⏸ PAUSE</text>
+  <g class="co"><circle cx="34" cy="760" r="10"/><text x="34" y="764">9</text></g>
+
+  <!-- Off-screen legend -->
+  <text class="s b" x="20" y="818">STATUS LEGEND (shape carries the meaning; the DESIGN.md colour is added on top, never replaces it)</text>
+  <rect class="solid" x="20" y="832" width="12" height="12"/><text class="m" x="40" y="843">running</text>
+  <rect class="box" x="140" y="832" width="12" height="12" stroke-width="2"/><text class="m" x="160" y="843">stopped</text>
+  <rect class="dash" x="240" y="832" width="12" height="12" stroke-dasharray="3 2"/><text class="m" x="260" y="843">not created</text>
+  <rect class="box" x="350" y="832" width="12" height="12" stroke-width="2"/><line x1="350" y1="832" x2="362" y2="844" stroke="#000" stroke-width="2"/><line x1="362" y1="832" x2="350" y2="844" stroke="#000" stroke-width="2"/><text class="m" x="370" y="843">error</text>
+  <rect class="box" x="470" y="832" width="12" height="12" stroke-width="2"/><text class="b s" x="476" y="842" text-anchor="middle">?</text><text class="m" x="490" y="843">unknown</text>
+  <text class="s b" x="20" y="874">ZONES: solid line = always present · dashed = conditional or planned · black block = primary action</text>
+</svg>

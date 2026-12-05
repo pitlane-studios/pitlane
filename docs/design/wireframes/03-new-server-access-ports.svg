@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 930" font-family="ui-monospace, Menlo, monospace" font-size="12">
+  <title>Pitlane — New server, step 5 “Access &amp; ports” (desktop) — low-fidelity wireframe</title>
+  <style>
+    text { fill: #000; }
+    .b { font-weight: bold; }
+    .s { font-size: 10px; }
+    .m { font-size: 11px; }
+    .n { font-size: 15px; font-weight: bold; }
+    .h { font-size: 22px; font-weight: bold; }
+    .w { fill: #fff; }
+    .box { fill: #fff; stroke: #000; stroke-width: 1; }
+    .thick { fill: #fff; stroke: #000; stroke-width: 2.5; }
+    .dash { fill: #fff; stroke: #000; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .solid { fill: #000; stroke: #000; }
+    .rule { stroke: #000; stroke-width: 1; }
+    .co circle { fill: #000; }
+    .co text { fill: #fff; font-size: 11px; font-weight: bold; text-anchor: middle; }
+  </style>
+  <rect width="1200" height="930" fill="#fff"/>
+  <rect class="box" x="20" y="20" width="1160" height="860"/>
+
+  <!-- App bar (same as the fleet view) -->
+  <rect class="box" x="56" y="32" width="110" height="28"/>
+  <text class="b" x="111" y="51" text-anchor="middle">PITLANE</text>
+  <text class="b" x="190" y="51">SERVERS</text>
+  <line x1="190" y1="66" x2="254" y2="66" stroke="#000" stroke-width="3"/>
+  <text x="284" y="51">CONTENT</text><text x="370" y="51">USERS</text><text x="490" y="51">ACTIVITY</text><text x="576" y="51">SETTINGS</text>
+  <rect class="box" x="1000" y="32" width="160" height="28"/>
+  <rect class="solid" x="1004" y="36" width="34" height="20"/><text class="b s w" x="1021" y="50" text-anchor="middle">SAC</text>
+  <text x="1046" y="51">Sacha ▾</text>
+  <line class="rule" x1="20" y1="72" x2="1180" y2="72"/>
+
+  <!-- 1 · Header -->
+  <text class="b m" x="56" y="100">‹ CANCEL</text>
+  <text class="h" x="56" y="134">NEW SERVER</text>
+  <text class="m" x="1160" y="134" text-anchor="end">Draft saved at 14:32</text>
+  <g class="co"><circle cx="34" cy="126" r="10"/><text x="34" y="130">1</text></g>
+
+  <!-- 2 · Steps -->
+  <rect class="box" x="56" y="152" width="180" height="36"/><text class="m" x="68" y="174">1 IDENTITY ✓</text>
+  <rect class="box" x="240" y="152" width="180" height="36"/><text class="m" x="252" y="174">2 TRACK ✓</text>
+  <rect class="box" x="424" y="152" width="180" height="36"/><text class="m" x="436" y="174">3 CARS ✓</text>
+  <rect class="box" x="608" y="152" width="180" height="36"/><text class="m" x="620" y="174">4 SESSION &amp; WEATHER ✓</text>
+  <rect class="solid" x="792" y="152" width="180" height="36"/><text class="b m w" x="804" y="174">5 ACCESS &amp; PORTS</text>
+  <rect class="dash" x="976" y="152" width="184" height="36"/><text class="m" x="988" y="174">6 REVIEW</text>
+  <g class="co"><circle cx="34" cy="170" r="10"/><text x="34" y="174">2</text></g>
+
+  <!-- ===== Form ===== -->
+  <text class="n" x="56" y="226">ACCESS</text>
+  <line class="rule" x1="56" y1="234" x2="760" y2="234"/>
+
+  <!-- 3 · Join password (rest) -->
+  <text class="b m" x="56" y="256">JOIN PASSWORD</text><text class="m" x="268" y="256">(optional)</text>
+  <rect class="box" x="56" y="264" width="420" height="34"/>
+  <text class="m" x="68" y="285">Empty = server open to everyone</text>
+  <text x="458" y="286" text-anchor="end">◉</text>
+  <text class="s" x="56" y="314">Drivers enter it in the game to join.</text>
+  <g class="co"><circle cx="34" cy="281" r="10"/><text x="34" y="285">3</text></g>
+
+  <!-- 4 · Admin password (focus + live rules) -->
+  <text class="b m" x="56" y="342">ADMIN PASSWORD (IN GAME) *</text>
+  <rect fill="none" stroke="#000" stroke-width="1.5" x="51" y="345" width="430" height="44"/>
+  <rect class="thick" x="56" y="350" width="420" height="34"/>
+  <text x="68" y="372">Kspitlane!x|</text>
+  <text x="458" y="372" text-anchor="end">◉</text>
+  <rect class="box" x="492" y="350" width="110" height="34"/><text class="b m" x="547" y="371" text-anchor="middle">GENERATE</text>
+  <text class="s" x="612" y="371">(focus)</text>
+  <text class="m" x="56" y="410">✗ 12 characters or more (11)</text>
+  <text class="m" x="56" y="428">✓ an uppercase letter</text>
+  <text class="m" x="56" y="446">✓ a lowercase letter</text>
+  <text class="m" x="320" y="410">✗ a digit</text>
+  <text class="m" x="320" y="428">✓ a symbol from !@#$%^&amp;*()-_=+,.?</text>
+  <text class="m" x="320" y="446">✓ different from the join password</text>
+  <text class="s" x="56" y="466">Never shown again after creation. Used to administer the race from the game.</text>
+  <g class="co"><circle cx="34" cy="367" r="10"/><text x="34" y="371">4</text></g>
+
+  <!-- 5 · Slots -->
+  <text class="b m" x="56" y="496">SLOTS (MAX DRIVERS)</text>
+  <rect class="box" x="56" y="504" width="34" height="34"/><text class="n" x="73" y="526" text-anchor="middle">−</text>
+  <rect class="box" x="90" y="504" width="60" height="34"/><text class="n" x="120" y="526" text-anchor="middle">24</text>
+  <rect class="box" x="150" y="504" width="34" height="34"/><text class="n" x="167" y="526" text-anchor="middle">+</text>
+  <text class="s" x="200" y="525">From 1 to 64.</text>
+  <g class="co"><circle cx="34" cy="521" r="10"/><text x="34" y="525">5</text></g>
+
+  <!-- 6 · Visibility -->
+  <text class="b m" x="56" y="566">VISIBILITY</text>
+  <circle cx="64" cy="584" r="7" fill="#fff" stroke="#000" stroke-width="1.5"/><circle cx="64" cy="584" r="3.5" fill="#000"/>
+  <text class="b m" x="80" y="588">PRIVATE</text><text class="m" x="136" y="588">— not listed in the Assetto Corsa lobby</text>
+  <circle cx="64" cy="606" r="7" fill="#fff" stroke="#000" stroke-width="1.5"/>
+  <text class="b m" x="80" y="610">PUBLIC</text><text class="m" x="136" y="610">— listed in the lobby and on the Status page</text>
+  <g class="co"><circle cx="34" cy="595" r="10"/><text x="34" y="599">6</text></g>
+
+  <!-- 7 · Ports -->
+  <text class="n" x="56" y="646">PORTS</text>
+  <text class="b m" x="760" y="646" text-anchor="end">RESET SUGGESTIONS</text>
+  <line class="rule" x1="56" y1="654" x2="760" y2="654"/>
+  <text class="m" x="56" y="674">Pitlane picked free ports. Change them only if your hosting provider requires it.</text>
+  <text class="b m" x="56" y="698">TCP</text>
+  <rect class="box" x="56" y="704" width="200" height="34"/><text x="68" y="726">9602</text>
+  <text class="m" x="56" y="756">✓ Free</text>
+  <text class="b m" x="296" y="698">UDP</text>
+  <rect class="box" x="296" y="704" width="200" height="34"/><text x="308" y="726">9602</text>
+  <text class="m" x="296" y="756">✓ Free</text>
+  <g class="co"><circle cx="34" cy="721" r="10"/><text x="34" y="725">7</text></g>
+
+  <!-- 8 · Port in error -->
+  <text class="b m" x="536" y="698">HTTP</text>
+  <rect class="thick" x="536" y="704" width="224" height="34"/><text x="548" y="726">8081</text>
+  <text class="b m" x="740" y="726" text-anchor="end">⊠</text>
+  <text class="b m" x="536" y="756">✗ Already used by LEAGUE-MONZA.</text>
+  <rect class="box" x="536" y="764" width="160" height="26"/><text class="b m" x="616" y="781" text-anchor="middle">USE 8083</text>
+  <g class="co"><circle cx="776" cy="721" r="10"/><text x="776" y="725">8</text></g>
+
+  <text class="b m" x="56" y="810">▸ ADVANCED OPTIONS</text><text class="m" x="200" y="810">(TCP no delay)</text>
+
+  <!-- 9 · Side summary -->
+  <rect class="box" x="800" y="208" width="360" height="590"/>
+  <text class="n" x="816" y="234">SUMMARY</text>
+  <line class="rule" x1="816" y1="244" x2="1144" y2="244"/>
+  <text class="s b" x="816" y="268">IDENTITY</text><text class="m" x="906" y="268">GT4 Cup Nürburgring</text><text class="b s" x="1144" y="268" text-anchor="end">EDIT</text>
+  <text class="s" x="906" y="284">gt4-nurb</text>
+  <text class="s b" x="816" y="308">TRACK</text><text class="m" x="906" y="308">Nürburgring · GP</text><text class="b s" x="1144" y="308" text-anchor="end">EDIT</text>
+  <text class="s b" x="816" y="332">CARS</text><text class="m" x="906" y="332">3 models</text><text class="b s" x="1144" y="332" text-anchor="end">EDIT</text>
+  <text class="s b" x="816" y="356">SESSION</text><text class="m" x="906" y="356">Race · 20 laps</text><text class="b s" x="1144" y="356" text-anchor="end">EDIT</text>
+  <text class="s b" x="816" y="380">WEATHER</text><text class="m" x="906" y="380">Clear · 22 / 30 °C</text><text class="b s" x="1144" y="380" text-anchor="end">EDIT</text>
+  <text class="s b" x="816" y="404">ACCESS</text><text class="m" x="906" y="404">in progress…</text>
+  <line class="rule" x1="816" y1="424" x2="1144" y2="424"/>
+  <text class="n" x="816" y="452">WHAT ARE THE 3 PORTS FOR?</text>
+  <text class="m" x="816" y="478">TCP: driver connection.</text>
+  <text class="m" x="816" y="500">UDP: live race data.</text>
+  <text class="m" x="816" y="516">Not probeable from the Internet,</text>
+  <text class="m" x="816" y="532">this is not an error.</text>
+  <text class="m" x="816" y="554">HTTP: info shown in the lobby.</text>
+  <text class="m" x="816" y="584">TCP and HTTP must differ.</text>
+  <text class="m" x="816" y="606">After creation, Pitlane tests TCP and</text>
+  <text class="m" x="816" y="622">HTTP from the Internet.</text>
+  <g class="co"><circle cx="784" cy="230" r="10"/><text x="784" y="234">9</text></g>
+
+  <!-- 10 · Form navigation bar -->
+  <line class="rule" x1="20" y1="828" x2="1180" y2="828"/>
+  <rect class="box" x="56" y="838" width="160" height="34"/><text class="b m" x="136" y="859" text-anchor="middle">‹ PREVIOUS</text>
+  <text class="m" x="600" y="859" text-anchor="middle">Step 5 of 6 · 1 field to fix</text>
+  <rect class="solid" x="900" y="838" width="260" height="34"/><text class="b m w" x="1030" y="859" text-anchor="middle">NEXT: REVIEW ›</text>
+  <g class="co"><circle cx="34" cy="855" r="10"/><text x="34" y="859">10</text></g>
+
+  <text class="s b" x="20" y="910">Thick line = error or focus · double frame = focus ring · dashed = upcoming step · black block = current step or primary action.</text>
+</svg>

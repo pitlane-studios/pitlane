@@ -1,0 +1,4 @@
+{
+  // Design docs are table-heavy: long table rows and code lines are allowed.
+  "MD013": { "tables": false, "code_blocks": false }
+}

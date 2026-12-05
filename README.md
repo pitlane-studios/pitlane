@@ -243,7 +243,8 @@ Open an issue before starting anything large.
 
 The stack is PHP 8.4+, Symfony 8, Doctrine ORM on PostgreSQL 16, Twig with
 Symfony UX (Turbo, Stimulus) and AssetMapper. [`AGENTS.md`](AGENTS.md) documents
-the layout and conventions.
+the layout and conventions. The product brief, design system, UX flows and
+page-by-page notes for the new interface are in [`docs/design/`](docs/design/).
 
 Quality bar, enforced in CI:
 

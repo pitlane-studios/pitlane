@@ -52,6 +52,7 @@ Task automation goes through Castor:
 - `migrations/` — Doctrine migrations
 - `tests/` — PHPUnit tests, one-to-one with `src/`
 - `ac-server/` — Dockerfile for the managed game-server image, plus `stub/` (placeholder `acServer`)
+- `docs/design/` — product brief, Timing Tower design system, UX flows, wireframes and per-page migration notes; read the matching section before building or changing a screen
 
 ## Commits
 

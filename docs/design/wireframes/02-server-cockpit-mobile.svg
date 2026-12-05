@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 930" font-family="ui-monospace, Menlo, monospace" font-size="12">
+  <title>Pitlane — Server cockpit (mobile 375 × 812) — low-fidelity wireframe, nominal and error</title>
+  <style>
+    text { fill: #000; }
+    .b { font-weight: bold; }
+    .s { font-size: 10px; }
+    .m { font-size: 11px; }
+    .n { font-size: 15px; font-weight: bold; }
+    .h { font-size: 20px; font-weight: bold; }
+    .big { font-size: 30px; font-weight: bold; }
+    .w { fill: #fff; }
+    .box { fill: #fff; stroke: #000; stroke-width: 1; }
+    .thick { fill: #fff; stroke: #000; stroke-width: 2.5; }
+    .dash { fill: #fff; stroke: #000; stroke-width: 1.5; stroke-dasharray: 6 4; }
+    .solid { fill: #000; stroke: #000; }
+    .rule { stroke: #000; stroke-width: 1; }
+    .co circle { fill: #000; }
+    .co text { fill: #fff; font-size: 11px; font-weight: bold; text-anchor: middle; }
+  </style>
+  <defs>
+    <pattern id="seg" width="11" height="10" patternUnits="userSpaceOnUse">
+      <rect x="0.5" y="0.5" width="7" height="9" fill="#fff" stroke="#000" stroke-width="1"/>
+    </pattern>
+    <pattern id="segOn" width="11" height="10" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="8" height="10" fill="#000"/>
+    </pattern>
+  </defs>
+  <rect width="900" height="930" fill="#fff"/>
+
+  <text class="b" x="227" y="40" text-anchor="middle">NOMINAL · running · DRIVERS tab</text>
+  <text class="b" x="672" y="40" text-anchor="middle">ERROR · crashed · LOGS tab</text>
+
+  <!-- ================= PHONE 1: NOMINAL ================= -->
+  <rect class="box" x="40" y="56" width="375" height="812" rx="28"/>
+
+  <!-- A · bar -->
+  <text class="b" x="56" y="98">‹ SERVERS</text>
+  <text class="h" x="399" y="99" text-anchor="end">⋮</text>
+  <line class="rule" x1="40" y1="112" x2="415" y2="112"/>
+  <g class="co"><circle cx="22" cy="94" r="10"/><text x="22" y="98">A</text></g>
+
+  <!-- B · conditional banner -->
+  <rect class="dash" x="48" y="118" width="359" height="40"/>
+  <text class="m" x="58" y="135">Config changed: restart to</text>
+  <text class="m" x="58" y="150">apply it.</text>
+  <text class="b m" x="397" y="150" text-anchor="end">RESTART</text>
+  <g class="co"><circle cx="22" cy="138" r="10"/><text x="22" y="142">B</text></g>
+
+  <!-- C · identity + status -->
+  <rect class="box" x="56" y="170" width="44" height="44"/><text class="h" x="78" y="199" text-anchor="middle">03</text>
+  <text class="h" x="112" y="190">DRIFT-EBISU</text>
+  <text class="s" x="112" y="208">drift-ebisu</text>
+  <rect class="solid" x="56" y="234" width="14" height="14"/>
+  <text class="b" x="78" y="246">RUNNING</text><text class="m" x="150" y="246">· for 2 h 14</text>
+  <text x="56" y="270">Ebisu · Minami</text>
+  <text class="big" x="399" y="260" text-anchor="end">12/16</text>
+  <text class="s b" x="399" y="276" text-anchor="end">DRIVERS</text>
+  <line class="rule" x1="40" y1="290" x2="415" y2="290"/>
+  <g class="co"><circle cx="22" cy="230" r="10"/><text x="22" y="234">C</text></g>
+
+  <!-- E · summary -->
+  <text class="s b" x="56" y="310">PORTS</text>
+  <text class="m" x="56" y="328">TCP 9601</text><rect class="solid" x="122" y="319" width="10" height="10"/>
+  <text class="m" x="170" y="328">UDP 9601</text><rect class="dash" x="236" y="319" width="10" height="10" stroke-width="1"/>
+  <text class="m" x="284" y="328">HTTP 8082</text><rect class="solid" x="358" y="319" width="10" height="10"/>
+  <text class="s" x="56" y="342">Reachable from the Internet · UDP not probeable ⓘ</text>
+  <text class="m" x="56" y="369">CPU</text>
+  <rect x="99" y="360" width="220" height="10" fill="url(#seg)"/><rect x="99" y="360" width="77" height="10" fill="url(#segOn)"/>
+  <text class="m" x="330" y="369">34 %</text>
+  <text class="m" x="56" y="389">RAM</text>
+  <rect x="99" y="380" width="220" height="10" fill="url(#seg)"/><rect x="99" y="380" width="110" height="10" fill="url(#segOn)"/>
+  <text class="m" x="330" y="389">50 %</text>
+  <text class="m" x="56" y="412">↻ Next restart: tomorrow 04:00</text>
+  <line class="rule" x1="40" y1="424" x2="415" y2="424"/>
+  <g class="co"><circle cx="22" cy="360" r="10"/><text x="22" y="364">E</text></g>
+
+  <!-- F · tabs -->
+  <text class="b" x="56" y="448">DRIVERS</text>
+  <line x1="56" y1="458" x2="112" y2="458" stroke="#000" stroke-width="3"/>
+  <text x="140" y="448">LOGS</text>
+  <text x="200" y="448">ACCESS</text>
+  <text x="268" y="448">CONFIG</text>
+  <text class="s" x="399" y="448" text-anchor="end">→</text>
+  <line class="rule" x1="40" y1="460" x2="415" y2="460"/>
+  <g class="co"><circle cx="22" cy="444" r="10"/><text x="22" y="448">F</text></g>
+
+  <!-- G · tab content (scrolls) -->
+  <text class="s b" x="56" y="484">ON TRACK NOW · 12</text>
+  <rect class="solid" x="56" y="496" width="44" height="30"/><text class="b m w" x="78" y="515" text-anchor="middle">MOR</text>
+  <text class="b" x="112" y="508">Morgan R.</text><text class="m" x="112" y="523">BMW M3 E30</text><text class="m" x="399" y="515" text-anchor="end">14 min</text>
+  <line class="rule" x1="56" y1="536" x2="399" y2="536"/>
+  <rect class="solid" x="56" y="544" width="44" height="30"/><text class="b m w" x="78" y="563" text-anchor="middle">BEL</text>
+  <text class="b" x="112" y="556">Bella K.</text><text class="m" x="112" y="571">Mazda MX-5 NA</text><text class="m" x="399" y="563" text-anchor="end">1 h 02</text>
+  <line class="rule" x1="56" y1="584" x2="399" y2="584"/>
+  <rect class="solid" x="56" y="592" width="44" height="30"/><text class="b m w" x="78" y="611" text-anchor="middle">TAK</text>
+  <text class="b" x="112" y="604">Takeshi</text><text class="m" x="112" y="619">Toyota AE86</text><text class="m" x="399" y="611" text-anchor="end">3 min</text>
+  <line class="rule" x1="56" y1="632" x2="399" y2="632"/>
+  <text class="b m" x="56" y="656">SHOW 9 MORE</text>
+  <text class="b m" x="56" y="686">CONNECTION HISTORY →</text>
+  <text class="s" x="56" y="704">planned #27</text>
+  <text class="s" x="399" y="770" text-anchor="end">↕ only zone that scrolls</text>
+  <g class="co"><circle cx="22" cy="560" r="10"/><text x="22" y="564">G</text></g>
+
+  <!-- H · fixed actions -->
+  <line x1="40" y1="790" x2="415" y2="790" stroke="#000" stroke-width="2.5"/>
+  <rect class="box" x="56" y="804" width="164" height="44"/><text class="b" x="138" y="831" text-anchor="middle">■ STOP</text>
+  <rect class="box" x="235" y="804" width="164" height="44"/><text class="b" x="317" y="831" text-anchor="middle">↻ RESTART</text>
+  <g class="co"><circle cx="22" cy="826" r="10"/><text x="22" y="830">H</text></g>
+
+  <!-- ================= PHONE 2: ERROR ================= -->
+  <rect class="box" x="485" y="56" width="375" height="812" rx="28"/>
+
+  <!-- A -->
+  <text class="b" x="501" y="98">‹ SERVERS</text>
+  <text class="h" x="844" y="99" text-anchor="end">⋮</text>
+  <line class="rule" x1="485" y1="112" x2="860" y2="112"/>
+  <g class="co"><circle cx="878" cy="94" r="10"/><text x="878" y="98">A</text></g>
+
+  <!-- C (B absent) -->
+  <rect class="box" x="501" y="124" width="44" height="44"/><text class="h" x="523" y="153" text-anchor="middle">01</text>
+  <text class="h" x="557" y="144">GT3-SPA-NIGHT</text>
+  <text class="s" x="557" y="162">gt3-spa-night</text>
+  <rect class="box" x="501" y="186" width="14" height="14" stroke-width="2"/>
+  <line x1="501" y1="186" x2="515" y2="200" stroke="#000" stroke-width="2"/><line x1="515" y1="186" x2="501" y2="200" stroke="#000" stroke-width="2"/>
+  <text class="b" x="523" y="198">ERROR</text><text class="m" x="595" y="198">· stopped at 21:42</text>
+  <text x="501" y="222">Spa-Francorchamps · GP</text>
+  <text class="big" x="844" y="212" text-anchor="end">0/24</text>
+  <text class="s b" x="844" y="228" text-anchor="end">DRIVERS</text>
+  <line class="rule" x1="485" y1="240" x2="860" y2="240"/>
+  <g class="co"><circle cx="878" cy="184" r="10"/><text x="878" y="188">C</text></g>
+
+  <!-- D · cause + next step -->
+  <rect class="thick" x="497" y="250" width="351" height="190"/>
+  <text class="b" x="511" y="274">⊠ THE SERVER STOPPED</text>
+  <text class="m" x="511" y="294">Exit code 1, at 21:42.</text>
+  <rect class="box" x="511" y="304" width="323" height="28"/>
+  <text class="m" x="519" y="322">ERROR: track ks_spa/gp not found</text>
+  <text class="m" x="511" y="352">Likely cause: the track is no</text>
+  <text class="m" x="511" y="367">longer installed on the machine.</text>
+  <text class="m" x="511" y="385">What to do: reinstall it or</text>
+  <text class="m" x="511" y="400">pick another one.</text>
+  <rect class="box" x="511" y="408" width="150" height="26"/><text class="b m" x="586" y="425" text-anchor="middle">VIEW LOGS</text>
+  <rect class="box" x="669" y="408" width="165" height="26"/><text class="b m" x="751" y="425" text-anchor="middle">CHANGE TRACK</text>
+  <g class="co"><circle cx="878" cy="345" r="10"/><text x="878" y="349">D</text></g>
+
+  <!-- E reduced -->
+  <text class="m" x="501" y="464">TCP 9600 —   UDP 9600 —   HTTP 8081 —</text>
+  <text class="s" x="501" y="480">Ports not tested: server stopped.</text>
+  <text class="s" x="501" y="498">Discord alert sent at 21:42 (planned #28)</text>
+  <line class="rule" x1="485" y1="510" x2="860" y2="510"/>
+  <g class="co"><circle cx="878" cy="478" r="10"/><text x="878" y="482">E</text></g>
+
+  <!-- F -->
+  <text x="501" y="534">DRIVERS</text>
+  <text class="b" x="585" y="534">LOGS</text>
+  <line x1="585" y1="544" x2="617" y2="544" stroke="#000" stroke-width="3"/>
+  <text x="645" y="534">ACCESS</text>
+  <text x="713" y="534">CONFIG</text>
+  <line class="rule" x1="485" y1="546" x2="860" y2="546"/>
+  <g class="co"><circle cx="878" cy="530" r="10"/><text x="878" y="534">F</text></g>
+
+  <!-- G · logs -->
+  <rect class="box" x="501" y="556" width="90" height="24"/><text class="b s" x="546" y="572" text-anchor="middle">⏸ PAUSE</text>
+  <rect class="box" x="599" y="556" width="90" height="24"/><text class="b s" x="644" y="572" text-anchor="middle">COPY</text>
+  <rect class="box" x="697" y="556" width="147" height="24"/><text class="s" x="705" y="572">⌕ Filter…</text>
+  <text class="m" x="501" y="604">21:40:12</text><text class="b s" x="570" y="604">JOIN</text><text class="m" x="610" y="604">MOR Morgan R.</text>
+  <text class="m" x="501" y="624">21:41:58</text><text class="b s" x="570" y="624">INFO</text><text class="m" x="610" y="624">Session RACE start</text>
+  <line class="rule" x1="501" y1="634" x2="844" y2="634"/>
+  <text class="b m" x="501" y="650">21:42:05</text><text class="b s" x="570" y="650">ERROR</text><text class="b m" x="610" y="650">track ks_spa/gp</text>
+  <text class="b m" x="610" y="665">not found</text>
+  <line class="rule" x1="501" y1="674" x2="844" y2="674"/>
+  <text class="m" x="501" y="694">21:42:05</text><text class="b s" x="570" y="694">EXIT</text><text class="m" x="610" y="694">code 1</text>
+  <text class="s" x="844" y="770" text-anchor="end">↕ only zone that scrolls</text>
+  <g class="co"><circle cx="878" cy="640" r="10"/><text x="878" y="644">G</text></g>
+
+  <!-- H · primary action repeated at top -->
+  <line x1="485" y1="790" x2="860" y2="790" stroke="#000" stroke-width="2.5"/>
+  <rect class="solid" x="501" y="804" width="343" height="44"/><text class="b w" x="672" y="831" text-anchor="middle">▶ RELAUNCH</text>
+  <g class="co"><circle cx="878" cy="826" r="10"/><text x="878" y="830">H</text></g>
+
+  <!-- Legend -->
+  <text class="s b" x="40" y="898">Letters = zones of the mobile zoning. Solid = always present · dashed = conditional or planned · black block = primary action.</text>
+  <text class="s" x="40" y="916">■ running / accessible · □ stopped · ⬚ not created / not probeable · ⊠ error / blocked · ? unknown · — untested</text>
+</svg>
