@@ -114,6 +114,7 @@ final class AcConfigServiceTest extends TestCase
             MAX_CLIENTS=20
             REGISTER_TO_LOBBY=1
             LOOP_MODE=1
+            PICKUP_MODE_ENABLED=1
             TCP_NODELAY=1
 
             [RACE]
