@@ -60,13 +60,14 @@ WORKDIR /ac-server
 # stays in this stage's layer in the local build cache, never in the final image, which only copies
 # the server files out of it.
 #
-# No platform override (@sSteamCmdForcePlatformType) is set: this runs on a genuine Linux host (the
-# container itself), which auto-selects the matching platform. AppID 302550's depot bundles both the
-# native Linux acServer (ELF, statically-linked Go binary) and Windows-only files together regardless
-# of platform — confirmed by inspecting a real download — so the plain Linux default is enough.
+# The platform is forced to Windows: AppID 302550 has no Linux platform entry, so a plain run on this
+# Linux host fails with "Failed to install app '302550' (Invalid platform)" (seen on real amd64
+# hardware). The Windows depot also carries the native Linux acServer (ELF, statically-linked Go
+# binary), which is the one the image runs; the Windows-only files are dropped below.
 RUN --mount=type=secret,id=steam_user,required=true \
     --mount=type=secret,id=steam_password,required=true \
     /steamcmd/steamcmd.sh \
+        +@sSteamCmdForcePlatformType windows \
         +force_install_dir /ac-server \
         +login "$(cat /run/secrets/steam_user)" "$(cat /run/secrets/steam_password)" \
         +app_update 302550 validate \
@@ -83,16 +84,9 @@ RUN rm -rf acServer.exe acServer.bat acServerManager.exe acServerManager.pdb man
 FROM scratch AS ac-server-files
 COPY --from=steamcmd /ac-server/ /
 
+# acServer is statically linked ("not a dynamic executable"), so unlike SteamCMD it needs no i386
+# runtime libraries.
 FROM --platform=linux/amd64 debian:bookworm-slim
-
-# The 32-bit Linux acServer needs the i386 runtime libraries.
-RUN dpkg --add-architecture i386 \
-    && apt-get update \
-    && apt-get install -y --no-install-recommends \
-        lib32gcc-s1 \
-        lib32stdc++6 \
-        zlib1g:i386 \
-    && rm -rf /var/lib/apt/lists/*
 
 # Build timestamp (RFC 3339) for the setup health checks (#194) and Settings › About (#189) to show.
 # Required: an image without it would report an empty build date.
