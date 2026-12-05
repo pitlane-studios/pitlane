@@ -69,13 +69,19 @@ downloads it with SteamCMD, which needs a Steam account that owns Assetto Corsa
 (anonymous downloads are refused). Export the credentials before building:
 
 ```bash
-read -s STEAM_USER; read -s STEAM_PASSWORD; export STEAM_USER STEAM_PASSWORD
+read -rsp 'Steam user: ' STEAM_USER; echo
+read -rsp 'Steam password: ' STEAM_PASSWORD; echo
+export STEAM_USER STEAM_PASSWORD
 castor build
+unset STEAM_USER STEAM_PASSWORD   # once the build is done
 ```
 
-They reach the build as BuildKit secrets and are never stored in the image. The
-build cannot answer a Steam Guard code prompt, so use an account that logs in
-without one.
+They reach the build as BuildKit secrets and are never stored in the image. An
+account protected by the Steam Guard mobile authenticator works: SteamCMD waits
+until you approve the sign-in in the Steam app, and every `castor build` asks
+again, because the SteamCMD step reruns on each build to pick up server updates.
+A Steam Guard code sent by email cannot be entered during the build.
+
 Without both variables, or on an arm64 host such as an Apple Silicon Mac where
 neither SteamCMD nor the server binary runs, `castor build` builds a placeholder
 image instead: servers start, stop and log, but no game server runs.
@@ -85,11 +91,34 @@ image instead: servers start, stop and log, but no game server runs.
 ### Prerequisites
 
 - A Linux host (amd64) with Docker Engine and Docker Compose. The game-server
-  image is `linux/amd64`.
-- [Castor](https://castor.jolicode.com/), the task runner.
+  image is `linux/amd64`. Windows works through WSL 2, see below.
+- Access to the Docker socket for your user. On Linux and WSL, add yourself to
+  the `docker` group, then start a new session (on WSL, run `wsl --shutdown` and
+  reopen the terminal):
+
+  ```bash
+  sudo usermod -aG docker "$USER"
+  ```
+
+  Like any Docker socket access, this is root-equivalent on the host.
+- [Castor](https://castor.jolicode.com/), the task runner. Install the static
+  binary, which embeds PHP (the default PHAR needs PHP 8.2+ on the host):
+
+  ```bash
+  curl "https://castor.jolicode.com/install" | bash -s -- --static
+  ```
+
+  It installs to `~/.local/bin`, which must be on your `PATH` (Ubuntu adds it at
+  login when the directory exists).
 - No PHP or Symfony CLI on the host: everything runs in containers.
 - A Steam account that owns Assetto Corsa, to download the dedicated server
   (optional if you only want to explore the UI).
+
+**Windows:** install Docker Desktop with the WSL 2 based engine, then turn on
+WSL integration for your distro (Settings > Resources > WSL integration). Run
+every command, the clone included, in the distro's shell and inside its home
+directory (`~/...`), never under `/mnt/c`: line endings, file permissions and
+the compose host paths depend on it. Docker Desktop is the tested setup.
 
 ### Install
 
@@ -144,6 +173,14 @@ ac-content/
 └── weather/<preset>/
 ```
 
+The server form needs at least one track, one car and one weather preset (for
+example `weather/3_clear`). Copy them from the game's `content/` folder,
+`<Steam library>/steamapps/common/assettocorsa/content`. On Windows the game may
+sit in a secondary Steam library on another drive, such as
+`D:\SteamLibrary\steamapps\common\assettocorsa\content`; from WSL that is
+`/mnt/d/SteamLibrary/steamapps/common/assettocorsa/content`. Copy the folders,
+don't symlink them.
+
 For local development, `castor content:seed` fills `AC_CONTENT_DIR` with
 placeholder, non-copyright content so the forms have something to show.
 
@@ -180,11 +217,11 @@ A step-by-step network diagnostic is planned in
 
 ## Roadmap
 
-Everything below is planned, not built. Progress is tracked in [GitHub
-milestones](https://github.com/pitlane-studios/pitlane/milestones).
+Apart from v0.1, everything below is planned, not built. Progress is tracked in
+[GitHub milestones](https://github.com/pitlane-studios/pitlane/milestones).
 
-- **v0.1 MVP** (20 closed, 2 open): the current feature set. Remaining work is a
-  legal SteamCMD-based server image build and installation docs.
+- **v0.1 MVP**: the current feature set. Remaining work is the installation
+  docs.
 - **Onboarding and new interface** (planned next): a production image and
   [one-command installer](https://github.com/pitlane-studios/pitlane/issues/191),
   a [guided first-run setup](https://github.com/pitlane-studios/pitlane/issues/192),
