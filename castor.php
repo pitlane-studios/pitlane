@@ -14,6 +14,7 @@ declare(strict_types=1);
 use Castor\Attribute\AsArgsAfterOptionEnd;
 use Castor\Attribute\AsTask;
 
+use function Castor\fs;
 use function Castor\io;
 use function Castor\run;
 
@@ -24,6 +25,8 @@ function setup(): void
 {
     build();
     up();
+    // vendor/ is gitignored and the app image ships none, so a fresh clone has no dependencies yet.
+    composerInstall();
     run('docker compose exec app bin/console tailwind:build');
     seedContent();
     fixtures();
@@ -72,6 +75,9 @@ function build(): void
 #[AsTask(name: 'up', description: 'Start the dev services (app, database, mailer)')]
 function up(): void
 {
+    // The daemon creates missing bind-mount sources as root, which on a Linux host leaves the operator
+    // unable to write their own content dir; create them first so they belong to the host user.
+    fs()->mkdir(['var/ac-content', 'var/ac-servers']);
     run('docker compose up --wait --build');
 }
 

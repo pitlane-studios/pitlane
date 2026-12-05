@@ -141,8 +141,9 @@ Then build and start everything:
 castor setup
 ```
 
-`castor setup` builds the images, starts the stack, builds the CSS, creates
-placeholder content and loads dev fixtures.
+`castor setup` builds the images, starts the stack, installs the PHP
+dependencies, builds the CSS, creates placeholder content and loads dev
+fixtures.
 
 - App: <http://localhost:8000>
 - Mailpit (dev mail catcher): <http://localhost:8025>

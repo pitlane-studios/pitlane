@@ -23,7 +23,7 @@ Dependency versions are whatever `composer.json` declares — read it there rath
 
 Task automation goes through Castor:
 
-- `castor setup` — first-run bootstrap (build images, start services, build assets, load fixtures)
+- `castor setup` — first-run bootstrap (build images, start services, install Composer dependencies, build assets, seed placeholder content, load fixtures)
 - `castor up` / `castor down` — start / tear down the dev stack
 - `castor build` — rebuild the Docker images from scratch; the game-server image needs `STEAM_USER`/`STEAM_PASSWORD` (an account owning Assetto Corsa) and falls back to the placeholder `acServer` on arm64 or without them
 - `castor tailwind` — watch and rebuild the Tailwind CSS during development
