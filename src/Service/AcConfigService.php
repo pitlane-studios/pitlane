@@ -103,6 +103,7 @@ final readonly class AcConfigService implements AcConfigServiceInterface
                 'HTTP_PORT' => $server->getHttpPort(),
                 'MAX_CLIENTS' => $server->getMaxClients(),
                 'REGISTER_TO_LOBBY' => (int) $server->isRegisterToLobby(),
+                'LOOP_MODE' => 1,
                 'TCP_NODELAY' => (int) $server->isTcpNoDelay(),
             ]),
             $this->renderSection($sessionSection, [

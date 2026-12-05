@@ -118,5 +118,5 @@
 <fieldset class="flex flex-col gap-4 rounded-lg border border-border bg-surface p-5">
     <legend class="px-1 text-sm font-semibold uppercase tracking-wide text-muted">Options</legend>
     {{ ui.toggle(form.tcpNoDelay, 'TCP no delay', 'Sends network packets immediately instead of batching them, lowering latency at the cost of more traffic. Check unless you have a reason not to.') }}
-    {{ ui.toggle(form.registerToLobby, 'Register to lobby', 'Lists the server on the public Assetto Corsa lobby so anyone can find and join it. Uncheck to keep it private.') }}
+    {{ ui.toggle(form.registerToLobby, 'Register to lobby', 'Lists the server on the public Assetto Corsa lobby so anyone can find and join it. Needs its ports reachable from the internet: a server the lobby cannot reach shuts itself down.') }}
 </fieldset>

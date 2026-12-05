@@ -149,7 +149,7 @@ final class ServerFormData
 
     public bool $tcpNoDelay = true;
 
-    public bool $registerToLobby = true;
+    public bool $registerToLobby = false;
 
     /**
      * Rejects reserved host ports on any of the three fields, and an HTTP port equal to the TCP port
