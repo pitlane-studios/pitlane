@@ -41,15 +41,32 @@ function build(): void
     run('docker compose build --pull --no-cache');
 
     // The managed game-server image (ac-server/Dockerfile) is not a compose service, so build it
-    // separately; its tag must match DockerService::IMAGE ('ac-server:latest'). The Dockerfile COPYs
-    // the proprietary Assetto Corsa dedicated-server files (acServer, system/, content/), which are
-    // gitignored and supplied by hand. Skip with a notice when they are absent so the rest of the
-    // bootstrap still works — starting a server needs this image.
-    if (is_file('ac-server/acServer')) {
-        run('docker build --pull -t ac-server:latest ac-server');
+    // separately; its tag must match DockerService::IMAGE ('ac-server:latest'). It fetches the
+    // Assetto Corsa dedicated-server files via SteamCMD at build time rather than shipping them, but
+    // AppID 302550 rejects anonymous access — export STEAM_USER/STEAM_PASSWORD (an account that owns
+    // Assetto Corsa) before running this task.
+    $arguments = ['--build-arg', sprintf('BUILD_DATE=%s', gmdate('Y-m-d\TH:i:s\Z'))];
+
+    // SteamCMD and acServer both crash under Docker Desktop's x86 emulation on Apple Silicon, and
+    // SteamCMD cannot log in without both credentials, so those hosts get the placeholder acServer.
+    $arm64Host = in_array(php_uname('m'), ['arm64', 'aarch64'], true);
+    $steamCredentialsMissing = in_array(getenv('STEAM_USER'), [false, ''], true) || in_array(getenv('STEAM_PASSWORD'), [false, ''], true);
+    if ($arm64Host || $steamCredentialsMissing) {
+        io()->warning(sprintf('Building ac-server:latest with the placeholder acServer (%s): servers start and stop, but no game server runs.', $arm64Host ? 'arm64 host' : 'STEAM_USER or STEAM_PASSWORD not set'));
+        $arguments[] = '--build-context';
+        $arguments[] = 'ac-server-files=ac-server/stub';
     } else {
-        io()->warning('Skipping ac-server:latest build: place the Assetto Corsa dedicated-server files (acServer, system/, content/) in ac-server/, then run "castor build" again. Starting a server needs this image.');
+        $arguments[] = '--secret';
+        $arguments[] = 'id=steam_user,env=STEAM_USER';
+        $arguments[] = '--secret';
+        $arguments[] = 'id=steam_password,env=STEAM_PASSWORD';
+        // Secrets are not part of the cache key, so a cached SteamCMD layer would never pick up a new
+        // dedicated-server release; rerun that stage on every build.
+        $arguments[] = '--no-cache-filter';
+        $arguments[] = 'steamcmd';
     }
+
+    run(['docker', 'build', '--pull', ...$arguments, '-t', 'ac-server:latest', 'ac-server']);
 }
 
 #[AsTask(name: 'up', description: 'Start the dev services (app, database, mailer)')]

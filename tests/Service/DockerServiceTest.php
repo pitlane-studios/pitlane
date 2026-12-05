@@ -35,6 +35,8 @@ final class DockerServiceTest extends TestCase
 
     private const string SERVERS_DIR = '/srv/ac';
 
+    private const string CONTENT_DIR = '/srv/ac-content';
+
     public function test_get_container_status_requests_the_inspect_endpoint(): void
     {
         $mockResponse = new MockResponse('{"State":{"Status":"running"}}', ['http_code' => 200]);
@@ -170,7 +172,10 @@ final class DockerServiceTest extends TestCase
             'Image' => 'ac-server:latest',
             'ExposedPorts' => ['9600/tcp' => [], '9601/udp' => [], '8081/tcp' => []],
             'HostConfig' => [
-                'Binds' => ['/srv/ac/spa-endurance/cfg:/ac-server/cfg:ro'],
+                'Binds' => [
+                    '/srv/ac/spa-endurance/cfg:/ac-server/cfg:ro',
+                    '/srv/ac-content:/ac-server/content:ro',
+                ],
                 'PortBindings' => [
                     '9600/tcp' => [['HostPort' => '9600']],
                     '9601/udp' => [['HostPort' => '9601']],
@@ -306,6 +311,7 @@ final class DockerServiceTest extends TestCase
             self::SOCKET,
             self::NETWORK,
             self::SERVERS_DIR,
+            self::CONTENT_DIR,
         );
     }
 

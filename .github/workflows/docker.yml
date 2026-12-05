@@ -15,8 +15,42 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # "Build ac-server image" is a required check, so the workflow always runs: a path filter on the
+  # trigger would leave unrelated pull requests waiting on it forever. A job skipped by its `if`
+  # reports success instead, so the build is skipped only on an explicit "false": when detection
+  # itself fails (API error, oversized diff), the build still runs.
+  changes:
+    name: Detect ac-server changes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      ac-server: ${{ steps.filter.outputs.ac-server }}
+    steps:
+      - name: Check whether the pull request touches the ac-server image
+        id: filter
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        # The file list is read in full before grep: with pipefail on, `grep -q` exiting early would
+        # SIGPIPE `gh` and fail the pipeline, skipping the build by mistake.
+        run: |
+          if [ "$GITHUB_EVENT_NAME" != "pull_request" ]; then
+            echo "ac-server=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          changed_files="$(gh pr diff "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --name-only)"
+          if grep -qE '^(ac-server/|\.github/workflows/docker\.yml$)' <<< "$changed_files"; then
+            echo "ac-server=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ac-server=false" >> "$GITHUB_OUTPUT"
+          fi
+
   ac-server:
     name: Build ac-server image
+    needs: changes
+    if: ${{ !cancelled() && needs.changes.outputs.ac-server != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -25,19 +59,19 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4.4.1
 
-      # acServer and its content/system folders are proprietary and gitignored
-      # (see ac-server/.gitignore) — CI only needs to confirm the Dockerfile builds,
-      # so stub out the files it expects to COPY.
-      - name: Stub proprietary acServer assets
-        run: |
-          mkdir -p ac-server/system ac-server/content
-          touch ac-server/acServer
-          chmod +x ac-server/acServer
+      - name: Set the build date
+        id: build-date
+        run: echo "value=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
 
+      # The real acServer comes from SteamCMD, which needs an account that owns Assetto Corsa, and
+      # CI holds no Steam credentials. Swap in the placeholder from ac-server/stub to confirm the
+      # rest of the Dockerfile builds; the SteamCMD stage itself is checked on an amd64 host.
       - name: Build ac-server image
         uses: docker/build-push-action@v7.4.0
         with:
           context: ac-server
+          build-contexts: ac-server-files=ac-server/stub
+          build-args: BUILD_DATE=${{ steps.build-date.outputs.value }}
           push: false
           provenance: false
           cache-from: type=gha,scope=ac-server

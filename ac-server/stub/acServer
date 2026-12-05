@@ -1,0 +1,12 @@
+#!/bin/sh
+# Placeholder for the proprietary acServer binary, swapped into the image with
+#   docker build --build-context ac-server-files=ac-server/stub ...
+# on hosts that cannot fetch or run the real one (Apple Silicon, CI without Steam credentials).
+# It stays up like a game server so Pitlane's start/stop/restart/logs flows work, and exits on SIGTERM
+# so `docker stop` does not wait out its timeout.
+echo "acServer stub: placeholder image, no Assetto Corsa server is running"
+trap 'exit 0' TERM INT
+while :; do
+    sleep 1 &
+    wait $!
+done

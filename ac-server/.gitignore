@@ -1,4 +1,4 @@
-# Proprietary Assetto Corsa server files — drop them here locally before building, do not commit
+# The Dockerfile fetches the dedicated-server files with SteamCMD; never commit proprietary files here
 /acServer
 /content/
 /system/

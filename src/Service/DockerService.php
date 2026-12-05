@@ -51,6 +51,10 @@ final readonly class DockerService implements DockerServiceInterface
         // path when Pitlane itself runs in a container (see AcConfigService for the write-side path).
         #[Autowire('%env(AC_SERVERS_HOST_DIR)%')]
         private string $acServersHostDir,
+        // Same host-side resolution for the installed content (cars, tracks, weather): the image only
+        // ships the acServer binary, so every game container mounts the operator's content dir.
+        #[Autowire('%env(AC_CONTENT_HOST_DIR)%')]
+        private string $acContentHostDir,
     ) {
     }
 
@@ -222,9 +226,12 @@ final readonly class DockerService implements DockerServiceInterface
             'Image' => self::IMAGE,
             'ExposedPorts' => [$tcpPort => new stdClass(), $udpPort => new stdClass(), $httpPort => new stdClass()],
             'HostConfig' => [
-                // acServer reads its config from cfg/ relative to its working directory (/ac-server in
-                // the image), so the host cfg dir is mounted read-only there.
-                'Binds' => [\sprintf('%s:/ac-server/cfg:ro', Path::join($this->acServersHostDir, $server->getContainerSlug(), 'cfg'))],
+                // acServer reads cfg/ and content/ relative to its working directory (/ac-server in the
+                // image), so the host cfg and content dirs are mounted read-only there.
+                'Binds' => [
+                    \sprintf('%s:/ac-server/cfg:ro', Path::join($this->acServersHostDir, $server->getContainerSlug(), 'cfg')),
+                    \sprintf('%s:/ac-server/content:ro', $this->acContentHostDir),
+                ],
                 'PortBindings' => [
                     $tcpPort => [['HostPort' => (string) $server->getTcpPort()]],
                     $udpPort => [['HostPort' => (string) $server->getUdpPort()]],
