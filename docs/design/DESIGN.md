@@ -303,7 +303,7 @@ Panels (Port exposure, Logs, Status page) sit beside or below the tower, outline
 
 **Tables and lists.** Every list reads like the tower: rows on 1px rules, no zebra, no card per item. A Pylon Panel cell opens the row when there is an identity to show (position number, driver code, step number). Key-value lists (server config, invitation details) put the key in Label small on the left and the value on the right, one rule per pair.
 
-### Phone (≤ 900px)
+### Phone (< 900px)
 
 There is one breakpoint, at 900px. Below it:
 
