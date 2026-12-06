@@ -433,12 +433,6 @@
     }
 }
 
-@keyframes pl-wipe-left {
-    from {
-        clip-path: inset(0 0 0 100%);
-    }
-}
-
 @keyframes pl-wipe-down {
     from {
         clip-path: inset(0 0 100% 0);
@@ -572,7 +566,7 @@
         }
 
         /* Burger menu (phone): the panel wipes down. */
-        .nav.is-open {
+        .nav:not([hidden]) {
             @variant max-desktop {
                 animation: pl-wipe-down var(--dur-state) var(--ease-out);
             }

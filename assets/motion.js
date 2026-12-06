@@ -1,7 +1,7 @@
 /*
  * Motion helpers (DESIGN.md › Motion) shared by the motion--* Stimulus controllers, plus the quiet
  * page entrance run on every Turbo load. Durations and easings are read from the --dur-* and
- * --ease-* tokens of app.css, with the DESIGN.md values as fallback should a token be missing.
+ * --ease-* tokens of app.css.
  * Animations are Web Animations, so nothing is hidden by CSS before JS runs: without JS the page
  * is simply static.
  */
@@ -10,10 +10,8 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
-const FALLBACK_MS = { '--dur-exit': 150, '--dur-state': 200, '--dur-layout': 320, '--dur-focal': 480 };
-
 /** A --dur-* token in milliseconds. */
-export const ms = (name) => parseFloat(token(name)) || FALLBACK_MS[name] || 0;
+export const ms = (name) => parseFloat(token(name)) || 0;
 
 export const WIPE_RIGHT = [{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0)' }];
 export const WIPE_DOWN = [{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0)' }];
@@ -113,6 +111,8 @@ document.addEventListener('turbo:load', () => {
 });
 
 // The screens set these one-shot classes themselves: they must not ride into Turbo's snapshot, or back/forward would replay them.
+// A flash is one-shot too: a cached one would come back, wiping in again, on back/forward.
 document.addEventListener('turbo:before-cache', () => {
     document.querySelectorAll('.is-entering, .is-new').forEach((element) => element.classList.remove('is-entering', 'is-new'));
+    document.querySelectorAll('.flash').forEach((element) => element.remove());
 });

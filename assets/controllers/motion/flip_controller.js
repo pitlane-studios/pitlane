@@ -15,10 +15,11 @@ import { ms, play, previewing, WIPE_RIGHT } from '../../motion.js';
  *   Rule); flips and new rows still fade in.
  * - The one-shot classes are dropped before Turbo caches the page, so back/forward replays nothing.
  * Each render is compared with the previous one, so a refresh that changes nothing replays nothing
- * (The Live Data Rule). Nothing animates unless the list is calm: not hovered, no focus inside, no
- * row open (.is-open) or acting (aria-busy="true"). The list is still re-measured, so the next calm
- * refresh starts from what is on screen. Whoever refreshes the list can read `calm` (through a
- * Stimulus outlet) to hold a re-sort back until then.
+ * (The Live Data Rule). Rows only slide when the list is calm: not hovered, no focus inside, no row
+ * open (.is-open) or acting (aria-busy="true"); flips and new rows still play. The list is always
+ * re-measured, so the next calm refresh starts from what is on screen. Whoever refreshes the list
+ * can read `calm` (through a Stimulus outlet) to hold a re-sort back until then.
+ * A row overtaken again while still sliding restarts from where it is drawn.
  */
 const ENTRANCE_ROWS = 8;
 const ENTRANCE_STAGGER = 35;
@@ -27,6 +28,7 @@ export default class extends Controller {
     connect() {
         this.seen = this.snapshot();
         this.runs = new WeakMap();
+        this.slides = new WeakMap();
         if (!previewing()) {
             this.rows().slice(0, ENTRANCE_ROWS).forEach((row, index) => play(row, WIPE_RIGHT, { delay: index * ENTRANCE_STAGGER, fade: false }));
         }
@@ -61,10 +63,11 @@ export default class extends Controller {
     settle() {
         const before = this.seen;
         this.seen = this.snapshot();
-        if (!before.size || !this.calm || previewing()) {
+        if (!before.size || previewing()) {
             return;
         }
 
+        const calm = this.calm;
         for (const row of this.rows()) {
             const was = before.get(row.dataset.id);
             const now = this.seen.get(row.dataset.id);
@@ -72,7 +75,7 @@ export default class extends Controller {
                 play(row, WIPE_RIGHT);
                 continue;
             }
-            if (Math.abs(was.top - now.top) >= 1) {
+            if (calm && Math.abs(was.top - now.top) >= 1) {
                 this.overtake(row, was.top - now.top);
             }
             if (was.state !== now.state) {
@@ -84,14 +87,31 @@ export default class extends Controller {
         }
     }
 
+    // shift is measured between real places (offsetTop); a slide still running adds where it is drawn.
     overtake(row, shift) {
+        const running = this.slides.get(row);
+        if (running) {
+            shift += new DOMMatrixReadOnly(getComputedStyle(row).transform).m42;
+            running.cancel();
+        }
         row.style.zIndex = shift > 0 ? '2' : '1';
-        const reset = () => { row.style.zIndex = ''; };
         const animation = play(row, [{ transform: `translateY(${shift}px)` }, { transform: 'none' }], {
             duration: Math.min(ms('--dur-focal'), ms('--dur-state') + Math.abs(shift) / 2),
             fade: false,
         });
-        animation ? animation.finished.then(reset, reset) : reset();
+        this.slides.set(row, animation);
+        if (!animation) {
+            row.style.zIndex = '';
+
+            return;
+        }
+        const reset = () => {
+            if (this.slides.get(row) === animation) {
+                this.slides.delete(row);
+                row.style.zIndex = '';
+            }
+        };
+        animation.finished.then(reset, reset);
     }
 
     // Sets a class whose CSS animation runs once, then drops it so the next change can replay it.
