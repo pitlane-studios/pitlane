@@ -30,6 +30,8 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+use function Symfony\Component\Translation\t;
+
 final class UserController extends AbstractController
 {
     public function __construct(
@@ -63,7 +65,7 @@ final class UserController extends AbstractController
             $user->setPassword($this->userPasswordHasher->hashPassword($user, $userFormData->plainPassword));
             $this->userRepository->save($user);
 
-            $this->addFlash('success', \sprintf('User "%s" created.', $user->getEmail()));
+            $this->addFlash('success', t('User "%email%" created.', ['%email%' => $user->getEmail()]));
 
             return $this->redirectToRoute('app_user_index');
         }
@@ -93,7 +95,7 @@ final class UserController extends AbstractController
 
             $this->userRepository->save($user);
 
-            $this->addFlash('success', \sprintf('User "%s" updated.', $user->getEmail()));
+            $this->addFlash('success', t('User "%email%" updated.', ['%email%' => $user->getEmail()]));
 
             return $this->redirectToRoute('app_user_index');
         }
@@ -115,7 +117,7 @@ final class UserController extends AbstractController
         $indexRedirectResponse = $this->redirectToRoute('app_user_index');
 
         if (!$this->isCsrfTokenValid('user_delete', $request->getPayload()->getString('_csrf_token'))) {
-            $this->addFlash('error', 'Invalid CSRF token, please retry.');
+            $this->addFlash('error', t('Invalid CSRF token, please retry.'));
 
             return $indexRedirectResponse;
         }
@@ -123,7 +125,7 @@ final class UserController extends AbstractController
         $email = $user->getEmail();
         $this->userRepository->remove($user);
 
-        $this->addFlash('success', \sprintf('User "%s" deleted.', $email));
+        $this->addFlash('success', t('User "%email%" deleted.', ['%email%' => $email]));
 
         return $indexRedirectResponse;
     }

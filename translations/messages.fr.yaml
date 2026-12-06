@@ -1,0 +1,48 @@
+# French catalogue. Keys are the English source strings (see .claude/rules/translations.md).
+
+# Layout and navigation
+'Dashboard': 'Tableau de bord'
+'New server': 'Nouveau serveur'
+'Users': 'Utilisateurs'
+'Account settings': 'Mon compte'
+'Exit impersonation': 'Quitter l’emprunt d’identité'
+'Sign out': 'Se déconnecter'
+'Open menu': 'Ouvrir le menu'
+
+# Sign in
+'Sign in': 'Se connecter'
+'Email': 'E-mail'
+'Password': 'Mot de passe'
+'Language': 'Langue'
+
+# Account
+'Profile': 'Profil'
+'Name': 'Nom'
+'Driver code': 'Code pilote'
+'Three letters shown next to your name, like on a timing tower.': 'Trois lettres affichées à côté de votre nom, comme sur une tour de chronométrage.'
+'Same as the instance (%language%)': 'Identique à l’instance (%language%)'
+'Save profile': 'Enregistrer le profil'
+'Current password': 'Mot de passe actuel'
+'Required to confirm a new email or password.': 'Requis pour confirmer un nouvel e-mail ou mot de passe.'
+'New password': 'Nouveau mot de passe'
+'Leave blank to keep the current password. At least 12 characters otherwise.': 'Laissez vide pour garder le mot de passe actuel. Sinon, 12 caractères minimum.'
+'Repeat new password': 'Confirmez le nouveau mot de passe'
+'Save changes': 'Enregistrer les modifications'
+
+# Flash messages
+'Profile updated.': 'Profil mis à jour.'
+'Account updated.': 'Compte mis à jour.'
+'Invalid CSRF token, please retry.': 'Jeton CSRF invalide, veuillez réessayer.'
+'User "%email%" created.': 'Utilisateur « %email% » créé.'
+'User "%email%" updated.': 'Utilisateur « %email% » mis à jour.'
+'User "%email%" deleted.': 'Utilisateur « %email% » supprimé.'
+'Server "%name%" created.': 'Serveur « %name% » créé.'
+'Server "%name%" updated.': 'Serveur « %name% » mis à jour.'
+'Server "%name%" started.': 'Serveur « %name% » démarré.'
+'Server "%name%" stopped.': 'Serveur « %name% » arrêté.'
+'Server "%name%" restarted.': 'Serveur « %name% » redémarré.'
+'Server "%name%" deleted.': 'Serveur « %name% » supprimé.'
+'Could not start server "%name%". %reason%': 'Impossible de démarrer le serveur « %name% ». %reason%'
+'Could not stop server "%name%". %reason%': 'Impossible d’arrêter le serveur « %name% ». %reason%'
+'Could not restart server "%name%". %reason%': 'Impossible de redémarrer le serveur « %name% ». %reason%'
+'Could not delete server "%name%". %reason%': 'Impossible de supprimer le serveur « %name% ». %reason%'

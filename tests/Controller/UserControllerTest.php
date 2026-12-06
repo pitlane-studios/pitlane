@@ -612,6 +612,38 @@ final class UserControllerTest extends WebTestCase
         self::assertInstanceOf(User::class, $this->entityManager->getRepository(User::class)->find($id));
     }
 
+    public function test_a_french_user_sees_the_user_deleted_flash_in_french(): void
+    {
+        $user = $this->persistUser('operator@pitlane.test', UserRole::Operator);
+        $owner = $this->persistUser('owner@pitlane.test', UserRole::Owner);
+        $owner->setLocale('fr');
+
+        $this->entityManager->flush();
+        $this->kernelBrowser->loginUser($owner);
+
+        $this->submitDelete((int) $user->getId());
+
+        self::assertResponseRedirects('/users');
+        $this->kernelBrowser->followRedirect();
+        self::assertSelectorTextContains('body', "Utilisateur «\u{202F}operator@pitlane.test\u{202F}» supprimé.");
+    }
+
+    public function test_a_french_user_sees_the_invalid_csrf_flash_in_french(): void
+    {
+        $user = $this->persistUser('operator@pitlane.test', UserRole::Operator);
+        $owner = $this->persistUser('owner@pitlane.test', UserRole::Owner);
+        $owner->setLocale('fr');
+
+        $this->entityManager->flush();
+        $this->kernelBrowser->loginUser($owner);
+
+        $this->kernelBrowser->request('POST', \sprintf('/users/%d/delete', (int) $user->getId()), ['_csrf_token' => 'forged-token']);
+
+        self::assertResponseRedirects('/users');
+        $this->kernelBrowser->followRedirect();
+        self::assertSelectorTextContains('body', 'Jeton CSRF invalide, veuillez réessayer.');
+    }
+
     #[Override]
     protected function tearDown(): void
     {
