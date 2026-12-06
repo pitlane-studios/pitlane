@@ -8,7 +8,7 @@
         <twig:DriverCode code="{{ impersonator.driverCode }}"/>
         <p>{{ 'Viewing as'|trans }}</p>
         <twig:DriverCode code="{{ app.user.driverCode }}"/>
-        <p class="min-w-0 flex-1 font-semibold break-all max-desktop:order-4 max-desktop:basis-full">{{ app.user.userIdentifier }}</p>
+        <p class="min-w-0 flex-1 font-semibold break-words max-desktop:order-4 max-desktop:basis-full">{{ app.user.name }}</p>
         <a href="{{ path('app_dashboard_index', {_switch_user: '_exit'}) }}" class="btn border-bg bg-transparent text-bg hover:bg-bg hover:text-brand max-desktop:order-5 max-desktop:basis-full">{{ ux_icon('logout') }}{{ 'Exit impersonation'|trans }}</a>
     </section>
 {% endif %}

@@ -6,7 +6,13 @@
 {% block title %}Dashboard · Pitlane{% endblock %}
 
 {% block body %}
-    <h1 class="text-2xl font-semibold tracking-tight text-fg">Dashboard</h1>
+    {# Interim way to create a server until the server list is rebuilt (#222). #}
+    <div class="flex items-center justify-between gap-4">
+        <h1 class="text-2xl font-semibold tracking-tight text-fg">Dashboard</h1>
+        {% if is_granted('SERVER_CREATE') %}
+            <a href="{{ path('app_server_new') }}" class="btn">New server</a>
+        {% endif %}
+    </div>
 
     {% set status_styles = {
         running: 'border-green-800 bg-green-950 text-green-300',

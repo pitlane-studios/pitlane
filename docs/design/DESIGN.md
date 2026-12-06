@@ -447,7 +447,7 @@ Square corners on everything (0px): buttons, cells, panels, banners, status squa
 
 ### Impersonation banner
 
-- **Style:** a full-width Daytona Blue band, 60px tall, Night Grid text: driver code of the owner, "Viewing as", driver code and email of the account, and an outlined Exit impersonation button.
+- **Style:** a full-width Daytona Blue band, 60px tall, Night Grid text: driver code of the owner, "Viewing as", driver code and name of the account, and an outlined Exit impersonation button.
 
 ### Icons
 

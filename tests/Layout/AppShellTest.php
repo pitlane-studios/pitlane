@@ -117,6 +117,15 @@ final class AppShellTest extends WebTestCase
         self::assertCount(0, $crawler->filter('header a[href="/users"]'));
     }
 
+    public function test_an_admin_sees_the_servers_and_users_links(): void
+    {
+        $this->kernelBrowser->loginUser($this->persistUser('admin@pitlane.test', UserRole::Admin));
+
+        $crawler = $this->kernelBrowser->request('GET', '/');
+
+        self::assertSame(['Servers', 'Users'], $this->navLabels($crawler));
+    }
+
     #[DataProvider('currentPageProvider')]
     public function test_an_owner_sees_servers_and_users_with_the_current_one_marked(string $path, string $current): void
     {
@@ -160,7 +169,8 @@ final class AppShellTest extends WebTestCase
         self::assertStringContainsString('Viewing as', $banner->text());
         self::assertStringContainsString('OWN', $banner->text());
         self::assertStringContainsString('OPE', $banner->text());
-        self::assertStringContainsString('operator@pitlane.test', $banner->text());
+        self::assertStringContainsString('Olive Operator', $banner->text());
+        self::assertStringNotContainsString('operator@pitlane.test', $banner->text());
         $exit = $banner->filter('a');
         self::assertCount(1, $exit);
         self::assertSame('/?_switch_user=_exit', $exit->attr('href'));

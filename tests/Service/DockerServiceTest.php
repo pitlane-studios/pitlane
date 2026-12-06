@@ -59,6 +59,8 @@ final class DockerServiceTest extends TestCase
         self::assertSame('GET', $mockResponse->getRequestMethod());
         self::assertSame('http://docker/_ping', $mockResponse->getRequestUrl());
         self::assertSame(self::SOCKET, $mockResponse->getRequestOptions()['bindto']);
+        self::assertSame(2.0, $mockResponse->getRequestOptions()['timeout']);
+        self::assertSame(2.0, $mockResponse->getRequestOptions()['max_duration']);
     }
 
     public function test_is_reachable_is_false_on_a_docker_error(): void

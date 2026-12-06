@@ -9,7 +9,7 @@
 <div data-controller="motion--menu" class="relative flex items-center max-desktop:ml-auto">
     <button type="button" data-motion--menu-target="button" data-action="motion--menu#toggle" aria-expanded="false" aria-controls="user-menu" class="inline-flex cursor-pointer items-center gap-2 border-0 bg-transparent font-condensed text-label text-brand uppercase">
         <twig:DriverCode code="{{ user.driverCode }}"/>
-        <span class="max-w-48 truncate max-desktop:sr-only">{{ user.name ?: user.userIdentifier }}</span>
+        <span class="max-w-48 truncate max-desktop:sr-only">{{ user.name }}</span>
         {{ ux_icon('expand', {class: 'i size-4.5'}) }}
     </button>
     <div id="user-menu" data-motion--menu-target="menu" hidden class="menu absolute top-[calc(100%+8px)] right-0 z-20 flex min-w-[calc(var(--spacing-col-track)+48px)] flex-col border border-surface bg-bg">
