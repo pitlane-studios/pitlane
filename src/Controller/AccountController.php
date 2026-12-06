@@ -14,8 +14,10 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Dto\AccountFormData;
+use App\Dto\ProfileFormData;
 use App\Entity\User;
 use App\Form\AccountType;
+use App\Form\ProfileType;
 use App\Repository\UserRepositoryInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
@@ -26,9 +28,10 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
 
 /**
- * Self-service account settings: any signed-in user editing their own email or password. There is no
- * subject-based access decision here — the acted-on user is always the current session's own account —
- * so this deliberately does not go through a voter.
+ * Self-service account settings: any signed-in user editing their own profile, email or password. There
+ * is no subject-based access decision here — the acted-on user is always the current session's own
+ * account — so this deliberately does not go through a voter. While impersonating, the page is
+ * read-only: the account belongs to someone else, who alone may change it.
  */
 final class AccountController extends AbstractController
 {
@@ -41,9 +44,30 @@ final class AccountController extends AbstractController
     #[Route(path: '/account', name: 'app_account_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, #[CurrentUser] User $user): Response
     {
+        $impersonating = $this->isGranted('IS_IMPERSONATOR');
+        if ($impersonating && $request->isMethod(Request::METHOD_POST)) {
+            throw $this->createAccessDeniedException('The account is read-only while impersonating.');
+        }
+
+        // Profile (name, driver code, language) saves without the current password; the e-mail and
+        // password form below still asks for it. Each form posts under its own name, so only the
+        // submitted one is handled.
+        $profileFormData = ProfileFormData::fromUser($user);
+        $profileForm = $this->createForm(ProfileType::class, $profileFormData, ['disabled' => $impersonating]);
+        $profileForm->handleRequest($request);
+
+        if ($profileForm->isSubmitted() && $profileForm->isValid()) {
+            $profileFormData->applyTo($user);
+            $this->userRepository->save($user);
+
+            $this->addFlash('success', 'Profile updated.');
+
+            return $this->redirectToRoute('app_account_edit');
+        }
+
         $accountFormData = AccountFormData::fromUser($user);
 
-        $form = $this->createForm(AccountType::class, $accountFormData);
+        $form = $this->createForm(AccountType::class, $accountFormData, ['disabled' => $impersonating]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -64,6 +88,6 @@ final class AccountController extends AbstractController
             }
         }
 
-        return $this->render('account/edit.html.twig', ['form' => $form]);
+        return $this->render('account/edit.html.twig', ['form' => $form, 'profileForm' => $profileForm, 'impersonating' => $impersonating]);
     }
 }

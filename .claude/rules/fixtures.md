@@ -25,11 +25,11 @@ A story test is a `KernelTestCase` using Foundry's `Zenstruck\Foundry\Test\Facto
 
 ## Local Accounts
 
-`AppStory` seeds four sign-in accounts, all with password `password`:
+`AppStory` seeds four sign-in accounts, all with password `password`, each listed with its display name and derived driver code:
 
-- `owner@pitlane.local` — `owner`, assigned every seeded server
-- `admin@pitlane.local` — `admin`
-- `operator1@pitlane.local` — `operator`, assigned the first half of the servers
-- `operator2@pitlane.local` — `operator`, assigned the second half
+- `owner@pitlane.local` — Owner (`OWN`), `owner`, assigned every seeded server
+- `admin@pitlane.local` — Admin (`ADM`), `admin`
+- `operator1@pitlane.local` — Operator One (`OPE`), `operator`, assigned the first half of the servers
+- `operator2@pitlane.local` — Operator Two (`OPR`), `operator`, assigned the second half
 
 These credentials are dev-only fixtures; keep them out of any non-dev environment.

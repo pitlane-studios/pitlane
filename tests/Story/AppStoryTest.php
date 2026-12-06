@@ -49,6 +49,22 @@ final class AppStoryTest extends KernelTestCase
         self::assertSame(2, $this->countUsersWithRole(UserRole::Operator));
     }
 
+    public function test_users_are_named_after_their_account(): void
+    {
+        self::assertSame('Owner', $this->userByEmail('owner@pitlane.local')->getName());
+        self::assertSame('Admin', $this->userByEmail('admin@pitlane.local')->getName());
+        self::assertSame('Operator One', $this->userByEmail('operator1@pitlane.local')->getName());
+        self::assertSame('Operator Two', $this->userByEmail('operator2@pitlane.local')->getName());
+    }
+
+    public function test_users_get_distinct_driver_codes_derived_from_their_names(): void
+    {
+        self::assertSame('OWN', $this->userByEmail('owner@pitlane.local')->getDriverCode());
+        self::assertSame('ADM', $this->userByEmail('admin@pitlane.local')->getDriverCode());
+        self::assertSame('OPE', $this->userByEmail('operator1@pitlane.local')->getDriverCode());
+        self::assertSame('OPR', $this->userByEmail('operator2@pitlane.local')->getDriverCode());
+    }
+
     public function test_it_creates_six_servers_with_unique_sequential_ports(): void
     {
         self::assertSame(
@@ -93,6 +109,14 @@ final class AppStoryTest extends KernelTestCase
     public function test_admin_is_assigned_no_server(): void
     {
         self::assertSame([], $this->assignedTcpPorts('admin@pitlane.local'));
+    }
+
+    private function userByEmail(string $email): User
+    {
+        $user = $this->entityManager->getRepository(User::class)->findOneBy(['email' => $email]);
+        self::assertInstanceOf(User::class, $user);
+
+        return $user;
     }
 
     private function countUsersWithRole(UserRole $userRole): int

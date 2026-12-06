@@ -13,10 +13,12 @@ declare(strict_types=1);
 
 namespace App\Dto;
 
+use App\DriverCode\DriverCodeGenerator;
 use App\Entity\Server;
 use App\Entity\User;
 use App\Enum\UserRole;
 use App\Validator\StrongPassword;
+use App\Validator\UniqueDriverCode;
 use App\Validator\UniqueEmail;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
@@ -29,6 +31,7 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
  * values, gets validated in place, then builds or applies to the entity.
  */
 #[UniqueEmail]
+#[UniqueDriverCode]
 final class UserFormData
 {
     /**
@@ -40,6 +43,14 @@ final class UserFormData
     #[Assert\Email]
     #[Assert\Length(max: 180)]
     public string $email = '';
+
+    #[Assert\NotBlank(normalizer: 'trim')]
+    #[Assert\Length(max: User::NAME_MAX_LENGTH)]
+    public string $name = '';
+
+    /** Optional on create: left blank, a code is derived from the name when the account is saved. */
+    #[Assert\Regex(pattern: DriverCodeGenerator::PATTERN, message: 'Use three letters, A to Z.')]
+    public string $driverCode = '';
 
     /**
      * Required on create. Optional on edit: an admin resetting another account's password, left blank
@@ -92,6 +103,20 @@ final class UserFormData
     }
 
     /**
+     * Required on edit, where the account already has one; a blank code on create is derived from the
+     * name when the account is saved.
+     */
+    #[Assert\Callback]
+    public function validateDriverCode(ExecutionContextInterface $executionContext): void
+    {
+        if ('' === $this->driverCode && null !== $this->userId) {
+            $executionContext->buildViolation('Please enter a driver code.')
+                ->atPath('driverCode')
+                ->addViolation();
+        }
+    }
+
+    /**
      * The owner's own role is immutable, since {@see UserType} omits the field from that form entirely.
      * For every other account, the role must be one of {@see roleChoices()}, and only the owner can
      * promote a user to admin — an admin keeping an already-admin account's role unchanged is not a
@@ -131,6 +156,8 @@ final class UserFormData
 
         $userFormData->userId = $user->getId();
         $userFormData->email = $user->getEmail();
+        $userFormData->name = $user->getName();
+        $userFormData->driverCode = $user->getDriverCode();
         $userFormData->role = $user->getRole();
         $userFormData->currentRole = $user->getRole();
         $userFormData->actorIsOwner = $actorIsOwner;
@@ -145,7 +172,9 @@ final class UserFormData
      */
     public function toUser(): User
     {
-        return new User($this->email, $this->role);
+        return new User($this->email, $this->role)
+            ->setName(trim($this->name))
+            ->setDriverCode($this->driverCode);
     }
 
     /**
@@ -156,6 +185,8 @@ final class UserFormData
     {
         $user
             ->setEmail($this->email)
+            ->setName(trim($this->name))
+            ->setDriverCode($this->driverCode)
             ->setRole($this->role);
     }
 }

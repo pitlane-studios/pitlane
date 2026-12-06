@@ -26,9 +26,12 @@ use Symfony\Component\Security\Core\User\UserInterface;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: 'users')]
+#[ORM\UniqueConstraint(name: 'uniq_user_driver_code', fields: ['driverCode'])]
 #[ORM\UniqueConstraint(name: 'uniq_user_email', fields: ['email'])]
 final class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
+    public const int NAME_MAX_LENGTH = 50;
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -45,6 +48,24 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
     private readonly DateTimeImmutable $createdAt;
+
+    /**
+     * Display name. Left empty, it is filled from the e-mail's local part when the user is first
+     * persisted (see UserIdentityListener); forms require it for new accounts.
+     */
+    #[ORM\Column(length: self::NAME_MAX_LENGTH)]
+    private string $name = '';
+
+    /**
+     * Three uppercase letters shown instead of an avatar. Left empty, it is derived from the name
+     * when the user is first persisted; it does not follow later renames.
+     */
+    #[ORM\Column(length: 3)]
+    private string $driverCode = '';
+
+    /** Interface language; null follows the instance default language. */
+    #[ORM\Column(length: 10, nullable: true)]
+    private ?string $locale = null;
 
     /**
      * @var Collection<int, Server>
@@ -106,6 +127,42 @@ final class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setRole(UserRole $userRole): static
     {
         $this->userRole = $userRole;
+
+        return $this;
+    }
+
+    public function getName(): string
+    {
+        return $this->name;
+    }
+
+    public function setName(string $name): static
+    {
+        $this->name = $name;
+
+        return $this;
+    }
+
+    public function getDriverCode(): string
+    {
+        return $this->driverCode;
+    }
+
+    public function setDriverCode(string $driverCode): static
+    {
+        $this->driverCode = $driverCode;
+
+        return $this;
+    }
+
+    public function getLocale(): ?string
+    {
+        return $this->locale;
+    }
+
+    public function setLocale(?string $locale): static
+    {
+        $this->locale = $locale;
 
         return $this;
     }

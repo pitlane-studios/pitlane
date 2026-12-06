@@ -18,8 +18,10 @@ use App\Enum\UserRole;
 use App\Tests\Support\ResetsDatabase;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final class AccountControllerTest extends WebTestCase
@@ -27,6 +29,8 @@ final class AccountControllerTest extends WebTestCase
     use ResetsDatabase;
 
     private const string CURRENT_PASSWORD = 'current-password';
+
+    private const string READ_ONLY_NOTE = 'This account is read-only while you impersonate it';
 
     private EntityManagerInterface $entityManager;
 
@@ -181,6 +185,215 @@ final class AccountControllerTest extends WebTestCase
         self::assertTrue($this->userPasswordHasher->isPasswordValid($unchanged, self::CURRENT_PASSWORD));
     }
 
+    public function test_the_account_page_prefills_the_profile_fields(): void
+    {
+        $user = $this->persistUser('operator@pitlane.test');
+        $user->setName('Max Verstappen')->setDriverCode('MAX')->setLocale('en');
+        $this->entityManager->flush();
+        $this->kernelBrowser->loginUser($user);
+
+        $crawler = $this->kernelBrowser->request('GET', '/account');
+
+        self::assertResponseIsSuccessful();
+        self::assertSame('Max Verstappen', $crawler->filter('input[name="profile[name]"]')->attr('value'));
+        self::assertSame('MAX', $crawler->filter('input[name="profile[driverCode]"]')->attr('value'));
+        self::assertSame('en', $crawler->filter('select[name="profile[locale]"] option[selected]')->attr('value'));
+        self::assertSelectorExists('button:contains("Save profile")');
+    }
+
+    public function test_a_new_account_shows_the_derived_name_and_driver_code(): void
+    {
+        $this->kernelBrowser->loginUser($this->persistUser('operator@pitlane.test'));
+
+        $crawler = $this->kernelBrowser->request('GET', '/account');
+
+        self::assertSame('operator', $crawler->filter('input[name="profile[name]"]')->attr('value'));
+        self::assertSame('OPE', $crawler->filter('input[name="profile[driverCode]"]')->attr('value'));
+    }
+
+    public function test_a_valid_profile_update_saves_without_the_current_password(): void
+    {
+        $user = $this->persistUser('operator@pitlane.test');
+        $id = (int) $user->getId();
+        $this->kernelBrowser->loginUser($user);
+
+        $this->submitProfileForm(['name' => '  Max Verstappen ', 'driverCode' => 'mav', 'locale' => 'en']);
+
+        self::assertResponseRedirects('/account');
+        $this->kernelBrowser->followRedirect();
+        self::assertSelectorTextContains('body', 'Profile updated.');
+
+        $this->entityManager->clear();
+        $updated = $this->entityManager->getRepository(User::class)->find($id);
+        self::assertInstanceOf(User::class, $updated);
+        self::assertSame('Max Verstappen', $updated->getName());
+        self::assertSame('MAV', $updated->getDriverCode());
+        self::assertSame('en', $updated->getLocale());
+        self::assertSame('operator@pitlane.test', $updated->getEmail());
+        self::assertTrue($this->userPasswordHasher->isPasswordValid($updated, self::CURRENT_PASSWORD));
+    }
+
+    public function test_an_empty_language_follows_the_instance_default(): void
+    {
+        $user = $this->persistUser('operator@pitlane.test');
+        $user->setLocale('en');
+
+        $this->entityManager->flush();
+        $id = (int) $user->getId();
+        $this->kernelBrowser->loginUser($user);
+
+        $this->submitProfileForm(['name' => 'Operator', 'driverCode' => 'OPE', 'locale' => '']);
+
+        self::assertResponseRedirects('/account');
+
+        $this->entityManager->clear();
+        $updated = $this->entityManager->getRepository(User::class)->find($id);
+        self::assertInstanceOf(User::class, $updated);
+        self::assertNull($updated->getLocale());
+    }
+
+    public function test_keeping_the_own_driver_code_is_accepted(): void
+    {
+        $this->kernelBrowser->loginUser($this->persistUser('operator@pitlane.test'));
+
+        $this->submitProfileForm(['name' => 'Renamed', 'driverCode' => 'OPE', 'locale' => '']);
+
+        self::assertResponseRedirects('/account');
+    }
+
+    public function test_a_driver_code_held_by_another_user_is_rejected(): void
+    {
+        $this->persistUser('max@pitlane.test');
+        $user = $this->persistUser('operator@pitlane.test');
+        $id = (int) $user->getId();
+        $this->kernelBrowser->loginUser($user);
+
+        $this->submitProfileForm(['name' => 'Operator', 'driverCode' => 'MAX', 'locale' => '']);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('body', 'This driver code is already taken.');
+
+        $this->entityManager->clear();
+        $unchanged = $this->entityManager->getRepository(User::class)->find($id);
+        self::assertInstanceOf(User::class, $unchanged);
+        self::assertSame('OPE', $unchanged->getDriverCode());
+    }
+
+    public function test_a_malformed_driver_code_is_rejected(): void
+    {
+        $this->kernelBrowser->loginUser($this->persistUser('operator@pitlane.test'));
+
+        $this->submitProfileForm(['name' => 'Operator', 'driverCode' => 'A1', 'locale' => '']);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('body', 'Use three letters, A to Z.');
+    }
+
+    public function test_a_blank_driver_code_is_rejected(): void
+    {
+        $this->kernelBrowser->loginUser($this->persistUser('operator@pitlane.test'));
+
+        $this->submitProfileForm(['name' => 'Operator', 'driverCode' => '', 'locale' => '']);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('body', 'This value should not be blank.');
+    }
+
+    public function test_a_blank_name_is_rejected(): void
+    {
+        $user = $this->persistUser('operator@pitlane.test');
+        $id = (int) $user->getId();
+        $this->kernelBrowser->loginUser($user);
+
+        $this->submitProfileForm(['name' => '   ', 'driverCode' => 'OPE', 'locale' => '']);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('body', 'This value should not be blank.');
+
+        $this->entityManager->clear();
+        $unchanged = $this->entityManager->getRepository(User::class)->find($id);
+        self::assertInstanceOf(User::class, $unchanged);
+        self::assertSame('operator', $unchanged->getName());
+    }
+
+    public function test_a_language_that_is_not_enabled_is_rejected(): void
+    {
+        $this->kernelBrowser->loginUser($this->persistUser('operator@pitlane.test'));
+
+        $this->submitProfileForm(['name' => 'Operator', 'driverCode' => 'OPE', 'locale' => 'de']);
+
+        self::assertResponseStatusCodeSame(422);
+    }
+
+    public function test_saving_the_account_form_leaves_the_profile_untouched(): void
+    {
+        $user = $this->persistUser('operator@pitlane.test');
+        $id = (int) $user->getId();
+        $this->kernelBrowser->loginUser($user);
+
+        $this->submitAccountForm(['email' => 'renamed@pitlane.test', 'currentPassword' => self::CURRENT_PASSWORD]);
+
+        self::assertResponseRedirects('/account');
+
+        $this->entityManager->clear();
+        $updated = $this->entityManager->getRepository(User::class)->find($id);
+        self::assertInstanceOf(User::class, $updated);
+        self::assertSame('operator', $updated->getName());
+        self::assertSame('OPE', $updated->getDriverCode());
+    }
+
+    public function test_without_impersonation_the_account_page_has_no_read_only_note(): void
+    {
+        $this->kernelBrowser->loginUser($this->persistUser('operator@pitlane.test'));
+
+        $this->kernelBrowser->request('GET', '/account');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextNotContains('body', self::READ_ONLY_NOTE);
+    }
+
+    public function test_while_impersonating_the_account_page_is_read_only(): void
+    {
+        $this->persistUser('operator@pitlane.test');
+
+        $crawler = $this->impersonate('operator@pitlane.test');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('body', self::READ_ONLY_NOTE);
+        self::assertSame('disabled', $crawler->filter('input[name="profile[name]"]')->attr('disabled'));
+        self::assertSame('disabled', $crawler->filter('input[name="account[email]"]')->attr('disabled'));
+        self::assertCount(2, $crawler->filter('button[type="submit"][disabled]'));
+    }
+
+    /**
+     * @param array<string, string> $payload
+     */
+    #[DataProvider('impersonatedPosts')]
+    public function test_while_impersonating_saving_the_account_is_refused(string $formName, array $payload): void
+    {
+        $operator = $this->persistUser('operator@pitlane.test');
+        $id = (int) $operator->getId();
+        $this->impersonate('operator@pitlane.test');
+
+        $this->kernelBrowser->request('POST', '/account', [$formName => $payload]);
+
+        self::assertResponseStatusCodeSame(403);
+        $this->entityManager->clear();
+        $unchanged = $this->entityManager->getRepository(User::class)->find($id);
+        self::assertInstanceOf(User::class, $unchanged);
+        self::assertSame('operator', $unchanged->getName());
+        self::assertSame('operator@pitlane.test', $unchanged->getEmail());
+    }
+
+    /**
+     * @return iterable<string, array{string, array<string, string>}>
+     */
+    public static function impersonatedPosts(): iterable
+    {
+        yield 'profile form' => ['profile', ['name' => 'Hijacked', 'driverCode' => 'HIJ', 'locale' => 'en']];
+        yield 'account form' => ['account', ['email' => 'hijacked@pitlane.test', 'currentPassword' => self::CURRENT_PASSWORD]];
+    }
+
     #[Override]
     protected function tearDown(): void
     {
@@ -200,6 +413,17 @@ final class AccountControllerTest extends WebTestCase
     }
 
     /**
+     * Signs in as a fresh owner, then switches to the given user.
+     */
+    private function impersonate(string $email): Crawler
+    {
+        $this->kernelBrowser->loginUser($this->persistUser('owner@pitlane.test', UserRole::Owner));
+        $this->kernelBrowser->request('GET', \sprintf('/account?_switch_user=%s', rawurlencode($email)));
+
+        return $this->kernelBrowser->followRedirect();
+    }
+
+    /**
      * @param array<string, string|array{first: string, second: string}> $payload
      */
     private function submitAccountForm(array $payload): void
@@ -209,5 +433,17 @@ final class AccountControllerTest extends WebTestCase
         $payload['_token'] = (string) $crawler->filter('input[name="account[_token]"]')->attr('value');
 
         $this->kernelBrowser->request('POST', '/account', ['account' => $payload]);
+    }
+
+    /**
+     * @param array<string, string> $payload
+     */
+    private function submitProfileForm(array $payload): void
+    {
+        // Read the form first so the client holds the stateless CSRF cookie and its token.
+        $crawler = $this->kernelBrowser->request('GET', '/account');
+        $payload['_token'] = (string) $crawler->filter('input[name="profile[_token]"]')->attr('value');
+
+        $this->kernelBrowser->request('POST', '/account', ['profile' => $payload]);
     }
 }

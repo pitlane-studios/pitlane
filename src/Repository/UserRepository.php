@@ -50,6 +50,12 @@ class UserRepository extends ServiceEntityRepository implements UserRepositoryIn
     }
 
     #[Override]
+    public function driverCodeExists(string $driverCode): bool
+    {
+        return null !== $this->findOneBy(['driverCode' => $driverCode]);
+    }
+
+    #[Override]
     public function save(User $user): void
     {
         $this->getEntityManager()->persist($user);

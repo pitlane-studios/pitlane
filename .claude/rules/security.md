@@ -17,7 +17,7 @@ Pitlane logs users in and then drives a **Docker daemon** on their behalf — it
 
 - Roles are the `UserRole` backed enum: `owner`, `admin`, `operator`. The server enforces them; the UI hiding a button is never the control.
 - Route every decision through a **voter** in `src/Security/Voter/`, called via `denyAccessUnlessGranted(...)` or `#[IsGranted]`. Don't sprinkle `in_array('ROLE_…', $roles)` across controllers and services.
-- The rules the voter encodes: `owner` can do everything; `admin` matches that except touching or deleting the owner account; `operator` is scoped to the servers assigned to them — read-only on settings, allowed to start/stop/restart and read logs.
+- The rules the voter encodes: `owner` can do everything; `admin` matches that except touching or deleting the owner account; `operator` is scoped to the servers assigned to them — read-only on settings, allowed to start/stop/restart and read logs. The instance settings (`InstanceSettingsVoter`) are the exception: only the `owner` may change them.
 
 ## Talking to Docker and Processes
 
