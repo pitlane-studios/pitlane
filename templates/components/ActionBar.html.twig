@@ -1,0 +1,8 @@
+{#
+ # Phone bottom action bar (DESIGN.md › Layout › Phone), for the cockpit and the wizard: below
+ # 900px it is fixed to the bottom of the screen on a 2px rule, its buttons 48px tall and sharing
+ # the width. The page then needs bottom padding so the bar never covers its last lines.
+ #}
+<div {{ attributes.defaults({class: 'flex gap-2 max-desktop:fixed max-desktop:inset-x-0 max-desktop:bottom-0 max-desktop:z-10 max-desktop:border-t-2 max-desktop:border-surface max-desktop:bg-bg max-desktop:px-4 max-desktop:py-3 max-desktop:[&_.btn]:h-12 max-desktop:[&_.btn]:flex-1'}) }}>
+    {% block content %}{% endblock %}
+</div>

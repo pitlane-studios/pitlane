@@ -61,7 +61,7 @@ final class LocaleListenerTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('html[lang="fr"]');
-        self::assertSelectorTextContains('body', 'Tableau de bord');
+        self::assertSelectorTextContains('body', 'Serveurs');
         self::assertSelectorTextContains('body', 'Mon compte');
         self::assertSelectorTextContains('body', 'Se déconnecter');
         self::assertSame('fr', $this->kernelBrowser->getRequest()->getLocale());

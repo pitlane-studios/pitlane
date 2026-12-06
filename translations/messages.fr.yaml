@@ -1,13 +1,31 @@
 # French catalogue. Keys are the English source strings (see .claude/rules/translations.md).
 
-# Layout and navigation
-'Dashboard': 'Tableau de bord'
-'New server': 'Nouveau serveur'
+# App shell: bar, navigation, user menu
+'Skip to content': 'Aller au contenu'
+'Pitlane, home': 'Pitlane, accueil'
+'Main navigation': 'Navigation principale'
+'Menu': 'Menu'
+'Servers': 'Serveurs'
 'Users': 'Utilisateurs'
 'Account settings': 'Mon compte'
+'My account': 'Mon compte'
+'Owner': 'Propriétaire'
+'Admin': 'Administrateur'
+'Operator': 'Opérateur'
 'Exit impersonation': 'Quitter l’emprunt d’identité'
 'Sign out': 'Se déconnecter'
-'Open menu': 'Ouvrir le menu'
+
+# Banners
+'Impersonation': 'Emprunt d’identité'
+'Viewing as': 'Vous naviguez en tant que'
+'Docker status': 'État de Docker'
+'Docker is not responding.': 'Docker ne répond pas.'
+'Docker is not responding. Server statuses are unknown and server actions are disabled until it is back.': 'Docker ne répond pas. Les statuts des serveurs sont inconnus et les actions sur les serveurs sont désactivées jusqu’à son retour.'
+'Check that Docker is running on the host.': 'Vérifiez que Docker tourne sur la machine hôte.'
+'Tell the owner of this Pitlane instance.': 'Prévenez le propriétaire de cette instance Pitlane.'
+
+# Flash message close button
+'Close': 'Fermer'
 
 # Sign in
 'Sign in': 'Se connecter'
