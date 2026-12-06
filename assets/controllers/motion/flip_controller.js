@@ -75,8 +75,13 @@ export default class extends Controller {
                 play(row, WIPE_RIGHT);
                 continue;
             }
-            if (calm && Math.abs(was.top - now.top) >= 1) {
-                this.overtake(row, was.top - now.top);
+            if (Math.abs(was.top - now.top) >= 1) {
+                if (calm) {
+                    this.overtake(row, was.top - now.top);
+                } else {
+                    // Not calm: the row just takes its new place, so a slide still running stops there.
+                    this.slides.get(row)?.cancel();
+                }
             }
             if (was.state !== now.state) {
                 this.once(row, 'is-flipped');
