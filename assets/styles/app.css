@@ -171,7 +171,7 @@
  * Components repeated on three or more pages, transcribed from the prototype's
  * components.css (private design repo) with the same class names, so design and code stay
  * comparable. Everything else stays utilities in the template. Motion rules (wipes, flips,
- * running hatch) come with the screens that use them.
+ * running hatch) live in the Motion section below.
  */
 @layer components {
     /* Status square and status word: a flag colour, or an outline when there is no status colour. */
@@ -410,6 +410,182 @@
 
     .flash .close svg.i {
         @apply size-4.5;
+    }
+
+    /* Skeleton fill: a still hatch; it runs sideways only when motion is allowed (Motion below). */
+    .hatch {
+        @apply block h-status-size;
+        background: repeating-linear-gradient(45deg, var(--color-surface) 0 var(--spacing), transparent var(--spacing) calc(var(--spacing) * 2));
+    }
+}
+
+/*
+ * Motion (DESIGN.md › Motion), transcribed from the Motion section of the prototype's
+ * components.css. Wipes (clip-path) and slides (transform) only: no fade-and-rise, no bounce,
+ * no blur, no shadow. Controls already change colour in 120ms through `transition-colors`.
+ * The one-shot classes (.is-flipped, .flip, .is-entering, .is-new) are set by the screens or
+ * by the motion--* Stimulus controllers in assets/controllers/motion/. Nothing here hides
+ * content before it animates: every keyframe only states where the movement starts from.
+ */
+@keyframes pl-wipe-right {
+    from {
+        clip-path: inset(0 100% 0 0);
+    }
+}
+
+@keyframes pl-wipe-down {
+    from {
+        clip-path: inset(0 0 100% 0);
+    }
+}
+
+@keyframes pl-open-mid {
+    from {
+        clip-path: inset(50% 0 50% 0);
+    }
+}
+
+@keyframes pl-flap {
+    from {
+        transform: scaleY(0);
+    }
+}
+
+@keyframes pl-fade {
+    from {
+        opacity: 0;
+    }
+}
+
+/* Moves the hatch by one stripe period, --hatch-step, set per hatch below. */
+@keyframes pl-hatch {
+    to {
+        transform: translateX(var(--hatch-step));
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /*
+     * Page to page: the app bar stays put, the server name travels from its tower row to the
+     * cockpit title. view-transition-name must stay unique per page, so only the open row
+     * carries it. Turbo Drive visits go through the view-transition meta tag in base.html.twig.
+     */
+    @view-transition {
+        navigation: auto;
+    }
+}
+
+@layer components {
+    @media (prefers-reduced-motion: no-preference) {
+        .app-bar {
+            view-transition-name: app-bar;
+        }
+
+        .row.is-open .name,
+        .cockpit-head h1,
+        .net-head h1 {
+            view-transition-name: srv-name;
+        }
+
+        .row.is-open .c-pos,
+        .cockpit-head .pos {
+            view-transition-name: srv-pos;
+        }
+
+        ::view-transition-group(*) {
+            animation-duration: var(--dur-layout);
+            animation-timing-function: var(--ease-out);
+        }
+
+        ::view-transition-old(root),
+        ::view-transition-new(root) {
+            animation-duration: var(--dur-state);
+        }
+
+        /* In progress: the hatch runs sideways (pending square, skeleton rows). The only loop. */
+        .sq.pending,
+        .hatch {
+            @apply relative overflow-hidden;
+            background: none;
+        }
+
+        .sq.pending::before,
+        .hatch::before {
+            @apply absolute inset-y-0 right-0;
+            content: "";
+        }
+
+        .sq.pending::before {
+            left: calc(var(--spacing) * -2);
+            background: repeating-linear-gradient(45deg, var(--color-fg) 0 1px, transparent 1px var(--spacing));
+            --hatch-step: var(--hatch-shift);
+            animation: pl-hatch 600ms linear infinite;
+        }
+
+        .hatch::before {
+            left: calc(var(--spacing) * -4);
+            background: repeating-linear-gradient(45deg, var(--color-surface) 0 var(--spacing), transparent var(--spacing) calc(var(--spacing) * 2));
+            --hatch-step: var(--hatch-shift-wide);
+            animation: pl-hatch 1200ms linear infinite;
+        }
+
+        /* A state that just changed: the square flips, the status word wipes in. */
+        .is-flipped .sq,
+        .flip {
+            animation: pl-flap var(--dur-state) var(--ease-out);
+        }
+
+        .is-flipped .st {
+            animation: pl-wipe-right var(--dur-layout) var(--ease-out);
+        }
+
+        /* Broadcast overlays: wipe in, never float in. */
+        .flash,
+        .row-msg.is-entering,
+        .logs li.is-new {
+            animation: pl-wipe-right var(--dur-layout) var(--ease-out);
+        }
+
+        .insert.is-entering,
+        .check.is-entering .guide {
+            animation: pl-wipe-down var(--dur-layout) var(--ease-out);
+        }
+
+        /* Menus wipe down when shown (motion--menu wipes them back up); dialogs open from their middle line. */
+        .menu:not([hidden]),
+        .logs .new-lines:not([hidden]) {
+            animation: pl-wipe-down var(--dur-state) var(--ease-out);
+        }
+
+        dialog.dialog[open] {
+            animation: pl-open-mid var(--dur-layout) var(--ease-out);
+        }
+
+        dialog.dialog[open]::backdrop {
+            animation: pl-fade var(--dur-state) var(--ease-out);
+        }
+
+        /* Burger menu (phone): the panel wipes down. */
+        .nav:not([hidden]) {
+            @variant max-desktop {
+                animation: pl-wipe-down var(--dur-state) var(--ease-out);
+            }
+        }
+    }
+
+    /* Reduced motion: nothing moves and the hatch stays still; what announces a change still appears, as a short fade. */
+    @media (prefers-reduced-motion: reduce) {
+        .flash,
+        .row-msg.is-entering,
+        .logs li.is-new,
+        .insert.is-entering,
+        .check.is-entering .guide,
+        .is-flipped .sq,
+        .is-flipped .st,
+        .flip,
+        dialog.dialog[open] {
+            animation: pl-fade var(--dur-state) linear;
+        }
     }
 }
 
