@@ -242,6 +242,120 @@ final class UserControllerTest extends WebTestCase
         self::assertCount(1, $updated->getAssignedServers());
     }
 
+    public function test_the_edit_form_prefills_name_and_driver_code(): void
+    {
+        $user = $this->persistUser('operator@pitlane.test', UserRole::Operator);
+        $user->setName('Max Verstappen')->setDriverCode('MAX');
+        $this->entityManager->flush();
+        $this->kernelBrowser->loginUser($this->persistUser('owner@pitlane.test', UserRole::Owner));
+
+        $crawler = $this->kernelBrowser->request('GET', \sprintf('/users/%d/edit', (int) $user->getId()));
+
+        self::assertSame('Max Verstappen', $crawler->filter('input[name="user[name]"]')->attr('value'));
+        self::assertSame('MAX', $crawler->filter('input[name="user[driverCode]"]')->attr('value'));
+    }
+
+    public function test_creating_a_user_with_a_blank_driver_code_derives_one_from_the_name(): void
+    {
+        $this->kernelBrowser->loginUser($this->persistUser('owner@pitlane.test', UserRole::Owner));
+
+        $this->submitNewForm(['email' => 'max@pitlane.test', 'name' => '  Max Verstappen ', 'driverCode' => '', 'plainPassword' => ['first' => 'Str0ng!Passw0rd', 'second' => 'Str0ng!Passw0rd'], 'role' => UserRole::Operator->value]);
+
+        self::assertResponseRedirects('/users');
+
+        $this->entityManager->clear();
+        $created = $this->entityManager->getRepository(User::class)->findOneBy(['email' => 'max@pitlane.test']);
+        self::assertInstanceOf(User::class, $created);
+        self::assertSame('Max Verstappen', $created->getName());
+        self::assertSame('MAX', $created->getDriverCode());
+    }
+
+    public function test_creating_a_user_with_a_lowercase_driver_code_stores_it_uppercased(): void
+    {
+        $this->kernelBrowser->loginUser($this->persistUser('owner@pitlane.test', UserRole::Owner));
+
+        $this->submitNewForm(['email' => 'max@pitlane.test', 'driverCode' => 'ver', 'plainPassword' => ['first' => 'Str0ng!Passw0rd', 'second' => 'Str0ng!Passw0rd'], 'role' => UserRole::Operator->value]);
+
+        self::assertResponseRedirects('/users');
+
+        $this->entityManager->clear();
+        $created = $this->entityManager->getRepository(User::class)->findOneBy(['email' => 'max@pitlane.test']);
+        self::assertInstanceOf(User::class, $created);
+        self::assertSame('VER', $created->getDriverCode());
+    }
+
+    public function test_creating_a_user_without_a_name_is_rejected(): void
+    {
+        $this->kernelBrowser->loginUser($this->persistUser('owner@pitlane.test', UserRole::Owner));
+
+        $this->submitNewForm(['email' => 'nameless@pitlane.test', 'name' => '', 'plainPassword' => ['first' => 'Str0ng!Passw0rd', 'second' => 'Str0ng!Passw0rd'], 'role' => UserRole::Operator->value]);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('body', 'This value should not be blank.');
+        self::assertNull($this->entityManager->getRepository(User::class)->findOneBy(['email' => 'nameless@pitlane.test']));
+    }
+
+    public function test_creating_a_user_with_a_taken_driver_code_is_rejected(): void
+    {
+        $owner = $this->persistUser('owner@pitlane.test', UserRole::Owner);
+        $owner->setDriverCode('MAX');
+
+        $this->entityManager->flush();
+        $this->kernelBrowser->loginUser($owner);
+
+        $this->submitNewForm(['email' => 'second@pitlane.test', 'driverCode' => 'MAX', 'plainPassword' => ['first' => 'Str0ng!Passw0rd', 'second' => 'Str0ng!Passw0rd'], 'role' => UserRole::Operator->value]);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('body', 'This driver code is already taken.');
+        self::assertNull($this->entityManager->getRepository(User::class)->findOneBy(['email' => 'second@pitlane.test']));
+    }
+
+    public function test_editing_a_user_with_a_blank_driver_code_is_rejected(): void
+    {
+        $user = $this->persistUser('operator@pitlane.test', UserRole::Operator);
+        $id = (int) $user->getId();
+        $this->kernelBrowser->loginUser($this->persistUser('owner@pitlane.test', UserRole::Owner));
+
+        $this->submitEditForm($id, ['email' => 'operator@pitlane.test', 'role' => UserRole::Operator->value, 'driverCode' => '']);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('body', 'Please enter a driver code.');
+
+        $this->entityManager->clear();
+        $unchanged = $this->entityManager->getRepository(User::class)->find($id);
+        self::assertInstanceOf(User::class, $unchanged);
+        self::assertSame('OPE', $unchanged->getDriverCode());
+    }
+
+    public function test_admin_can_change_another_users_name_and_driver_code(): void
+    {
+        $user = $this->persistUser('operator@pitlane.test', UserRole::Operator);
+        $id = (int) $user->getId();
+        $this->kernelBrowser->loginUser($this->persistUser('admin@pitlane.test', UserRole::Admin));
+
+        $this->submitEditForm($id, ['email' => 'operator@pitlane.test', 'role' => UserRole::Operator->value, 'name' => ' Charles Leclerc ', 'driverCode' => 'lec']);
+
+        self::assertResponseRedirects('/users');
+
+        $this->entityManager->clear();
+        $updated = $this->entityManager->getRepository(User::class)->find($id);
+        self::assertInstanceOf(User::class, $updated);
+        self::assertSame('Charles Leclerc', $updated->getName());
+        self::assertSame('LEC', $updated->getDriverCode());
+    }
+
+    public function test_editing_a_user_with_a_driver_code_held_by_someone_else_is_rejected(): void
+    {
+        $user = $this->persistUser('operator@pitlane.test', UserRole::Operator);
+        $id = (int) $user->getId();
+        $this->kernelBrowser->loginUser($this->persistUser('owner@pitlane.test', UserRole::Owner));
+
+        $this->submitEditForm($id, ['email' => 'operator@pitlane.test', 'role' => UserRole::Operator->value, 'driverCode' => 'OWN']);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('body', 'This driver code is already taken.');
+    }
+
     public function test_an_edit_omitting_assigned_servers_unassigns_them_all(): void
     {
         $server = $this->persistServer('Formerly Assigned');
@@ -514,6 +628,7 @@ final class UserControllerTest extends WebTestCase
         // Read the form first so the client holds the stateless CSRF cookie and its token.
         $crawler = $this->kernelBrowser->request('GET', '/users/new');
         $payload['_token'] = (string) $crawler->filter('input[name="user[_token]"]')->attr('value');
+        $payload += ['name' => 'New Person'];
 
         $this->kernelBrowser->request('POST', '/users/new', ['user' => $payload]);
     }
@@ -527,6 +642,11 @@ final class UserControllerTest extends WebTestCase
         // Read the form first so the client holds the stateless CSRF cookie and its token.
         $crawler = $this->kernelBrowser->request('GET', $editPath);
         $payload['_token'] = (string) $crawler->filter('input[name="user[_token]"]')->attr('value');
+        // Like a browser, resend the prefilled identity fields unless the test overrides them.
+        $payload += [
+            'name' => (string) $crawler->filter('input[name="user[name]"]')->attr('value'),
+            'driverCode' => (string) $crawler->filter('input[name="user[driverCode]"]')->attr('value'),
+        ];
 
         $this->kernelBrowser->request('POST', $editPath, ['user' => $payload]);
     }

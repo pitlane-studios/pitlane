@@ -20,7 +20,9 @@ use App\Enum\DurationUnit;
 use App\Enum\SessionType;
 use App\Enum\UserRole;
 use App\Repository\UserRepositoryInterface;
+use App\Validator\UniqueDriverCodeValidator;
 use App\Validator\UniqueEmailValidator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use Symfony\Component\PropertyAccess\PropertyAccess;
@@ -36,6 +38,8 @@ final class UserFormDataTest extends TestCase
 
         self::assertNull($userFormData->userId);
         self::assertSame('', $userFormData->email);
+        self::assertSame('', $userFormData->name);
+        self::assertSame('', $userFormData->driverCode);
         self::assertSame('', $userFormData->plainPassword);
         self::assertSame(UserRole::Operator, $userFormData->role);
         self::assertNull($userFormData->currentRole);
@@ -52,18 +56,22 @@ final class UserFormDataTest extends TestCase
     {
         $userFormData = new UserFormData();
         $userFormData->email = 'new@pitlane.test';
+        $userFormData->name = '  Max Verstappen ';
+        $userFormData->driverCode = 'MAX';
         $userFormData->role = UserRole::Admin;
 
         $user = $userFormData->toUser();
 
         self::assertSame('new@pitlane.test', $user->getEmail());
+        self::assertSame('Max Verstappen', $user->getName());
+        self::assertSame('MAX', $user->getDriverCode());
         self::assertSame(UserRole::Admin, $user->getRole());
         self::assertSame('', $user->getPassword());
     }
 
     public function test_from_user_maps_every_field(): void
     {
-        $user = new User('operator@pitlane.test', UserRole::Operator);
+        $user = new User('operator@pitlane.test', UserRole::Operator)->setName('Max Verstappen')->setDriverCode('MAX');
         new ReflectionProperty(User::class, 'id')->setValue($user, 9);
         $server = $this->makeServer();
         $user->assignServer($server);
@@ -72,6 +80,8 @@ final class UserFormDataTest extends TestCase
 
         self::assertSame(9, $userFormData->userId);
         self::assertSame('operator@pitlane.test', $userFormData->email);
+        self::assertSame('Max Verstappen', $userFormData->name);
+        self::assertSame('MAX', $userFormData->driverCode);
         self::assertSame(UserRole::Operator, $userFormData->role);
         self::assertSame(UserRole::Operator, $userFormData->currentRole);
         self::assertTrue($userFormData->actorIsOwner);
@@ -84,12 +94,105 @@ final class UserFormDataTest extends TestCase
 
         $userFormData = new UserFormData();
         $userFormData->email = 'renamed@pitlane.test';
+        $userFormData->name = ' New Name  ';
+        $userFormData->driverCode = 'NEW';
         $userFormData->role = UserRole::Admin;
 
         $userFormData->applyTo($user);
 
         self::assertSame('renamed@pitlane.test', $user->getEmail());
+        self::assertSame('New Name', $user->getName());
+        self::assertSame('NEW', $user->getDriverCode());
         self::assertSame(UserRole::Admin, $user->getRole());
+    }
+
+    #[DataProvider('provideBlankNames')]
+    public function test_a_blank_name_is_rejected(string $name): void
+    {
+        $userFormData = $this->createFormData();
+        $userFormData->name = $name;
+
+        self::assertContains('name: This value should not be blank.', $this->violations($userFormData));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideBlankNames(): iterable
+    {
+        yield 'empty' => [''];
+        yield 'spaces' => ['   '];
+    }
+
+    public function test_a_name_of_fifty_characters_is_accepted(): void
+    {
+        $userFormData = $this->createFormData();
+        $userFormData->name = str_repeat('a', 50);
+
+        self::assertSame([], $this->violations($userFormData));
+    }
+
+    public function test_a_name_longer_than_fifty_characters_is_rejected(): void
+    {
+        $userFormData = $this->createFormData();
+        $userFormData->name = str_repeat('a', 51);
+
+        self::assertContains('name: This value is too long. It should have 50 characters or less.', $this->violations($userFormData));
+    }
+
+    public function test_a_blank_driver_code_raises_no_violation_on_create(): void
+    {
+        $userFormData = $this->createFormData();
+        $userFormData->driverCode = '';
+
+        self::assertSame([], $this->violations($userFormData));
+    }
+
+    public function test_a_blank_driver_code_is_rejected_on_edit(): void
+    {
+        $userFormData = $this->editFormData();
+        $userFormData->driverCode = '';
+
+        self::assertSame(['driverCode: Please enter a driver code.'], $this->violations($userFormData));
+    }
+
+    #[DataProvider('provideMalformedCodes')]
+    public function test_a_malformed_driver_code_is_rejected(string $driverCode): void
+    {
+        $userFormData = $this->createFormData();
+        $userFormData->driverCode = $driverCode;
+
+        self::assertSame(['driverCode: Use three letters, A to Z.'], $this->violations($userFormData));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function provideMalformedCodes(): iterable
+    {
+        yield 'too short' => ['MA'];
+        yield 'too long' => ['MAXX'];
+        yield 'lowercase' => ['max'];
+        yield 'digit' => ['MA1'];
+    }
+
+    /**
+     * Proves the {@see \App\Validator\UniqueDriverCode} attribute is wired up; the exhaustive rule
+     * coverage lives in {@see \App\Tests\Validator\UniqueDriverCodeValidatorTest}.
+     */
+    public function test_a_driver_code_held_by_another_user_is_rejected(): void
+    {
+        $existingUser = new User('taken@pitlane.test', UserRole::Operator);
+        new ReflectionProperty(User::class, 'id')->setValue($existingUser, 9);
+
+        $userRepository = self::createStub(UserRepositoryInterface::class);
+        $userRepository->method('findOneBy')->willReturn($existingUser);
+
+        $userFormData = $this->editFormData();
+        $userFormData->driverCode = 'MAX';
+        $userFormData->email = 'other@pitlane.test';
+
+        self::assertContains('driverCode: This driver code is already taken.', $this->violations($userFormData, $userRepository));
     }
 
     public function test_a_valid_create_password_raises_no_violation(): void
@@ -274,6 +377,7 @@ final class UserFormDataTest extends TestCase
     {
         $userFormData = new UserFormData();
         $userFormData->email = 'new@pitlane.test';
+        $userFormData->name = 'New Person';
         $userFormData->plainPassword = 'Str0ng!Passw0rd';
 
         return $userFormData;
@@ -287,6 +391,7 @@ final class UserFormDataTest extends TestCase
     {
         $userFormData = $this->createFormData();
         $userFormData->userId = 7;
+        $userFormData->driverCode = 'NEW';
 
         return $userFormData;
     }
@@ -311,6 +416,7 @@ final class UserFormDataTest extends TestCase
         return Validation::createValidatorBuilder()
             ->enableAttributeMapping()
             ->setConstraintValidatorFactory(new ConstraintValidatorFactory([
+                UniqueDriverCodeValidator::class => new UniqueDriverCodeValidator($userRepository, PropertyAccess::createPropertyAccessor()),
                 UniqueEmailValidator::class => new UniqueEmailValidator($userRepository, PropertyAccess::createPropertyAccessor()),
             ]))
             ->getValidator();

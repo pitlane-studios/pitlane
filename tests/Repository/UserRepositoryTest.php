@@ -133,10 +133,35 @@ final class UserRepositoryTest extends KernelTestCase
         self::assertSame(['first@pitlane.test', 'second@pitlane.test'], array_map(static fn (User $user): string => $user->getEmail(), $users));
     }
 
+    public function test_driver_code_exists_is_true_for_a_stored_code(): void
+    {
+        $this->persistUserWithCode('first@pitlane.test', 'MAX');
+
+        self::assertTrue($this->userRepository->driverCodeExists('MAX'));
+    }
+
+    public function test_driver_code_exists_is_false_for_a_code_nobody_holds(): void
+    {
+        // Another code is stored so the finder must filter on the code, not return any row.
+        $this->persistUserWithCode('first@pitlane.test', 'MAX');
+
+        self::assertFalse($this->userRepository->driverCodeExists('LEC'));
+    }
+
     #[Override]
     protected function tearDown(): void
     {
         $this->truncateUsers($this->entityManager);
         parent::tearDown();
+    }
+
+    private function persistUserWithCode(string $email, string $driverCode): void
+    {
+        $user = new User($email, UserRole::Operator)
+            ->setDriverCode($driverCode)
+            ->setPassword('hashed-password');
+
+        $this->entityManager->persist($user);
+        $this->entityManager->flush();
     }
 }

@@ -16,9 +16,7 @@ namespace App\Tests\Service;
 use App\Entity\InstanceSettings;
 use App\Enum\SmtpEncryption;
 use App\Exception\UndecryptableSecretException;
-use App\Repository\InstanceSettingsRepository;
-use App\Service\InstanceSettingsProvider;
-use App\Service\SecretCipher;
+use App\Service\InstanceSettingsProviderInterface;
 use App\Tests\Support\ResetsDatabase;
 use Doctrine\DBAL\Exception;
 use Doctrine\ORM\EntityManagerInterface;
@@ -31,7 +29,7 @@ final class InstanceSettingsProviderTest extends KernelTestCase
 
     private EntityManagerInterface $entityManager;
 
-    private InstanceSettingsProvider $instanceSettingsProvider;
+    private InstanceSettingsProviderInterface $instanceSettingsProvider;
 
     /**
      * @throws Exception
@@ -42,12 +40,7 @@ final class InstanceSettingsProviderTest extends KernelTestCase
         self::bootKernel();
 
         $this->entityManager = self::getContainer()->get(EntityManagerInterface::class);
-        // Nothing depends on the provider yet (#225 adds the settings page), so the compiled
-        // container drops it; build it from the same collaborators instead.
-        $this->instanceSettingsProvider = new InstanceSettingsProvider(
-            self::getContainer()->get(InstanceSettingsRepository::class),
-            new SecretCipher('test-app-secret'),
-        );
+        $this->instanceSettingsProvider = self::getContainer()->get(InstanceSettingsProviderInterface::class);
 
         $this->truncateInstanceSettings($this->entityManager);
     }

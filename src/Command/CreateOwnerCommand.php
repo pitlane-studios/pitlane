@@ -62,13 +62,19 @@ final class CreateOwnerCommand extends Command
         );
         \assert(\is_string($email));
 
+        $name = $symfonyStyle->ask(
+            'Owner display name',
+            validator: fn (mixed $answer): string => $this->validateAnswer($answer, [new NotBlank(normalizer: 'trim'), new Length(max: User::NAME_MAX_LENGTH)]),
+        );
+        \assert(\is_string($name));
+
         $password = $symfonyStyle->askHidden(
             'Owner password',
             fn (mixed $answer): string => $this->validateAnswer($answer, [new Length(min: 8)]),
         );
         \assert(\is_string($password));
 
-        $user = new User($email, UserRole::Owner);
+        $user = new User($email, UserRole::Owner)->setName($name);
         $user->setPassword($this->userPasswordHasher->hashPassword($user, $password));
 
         $this->entityManager->persist($user);

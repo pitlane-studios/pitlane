@@ -47,15 +47,15 @@ final class AppStory extends Story
             ),
         );
 
-        UserFactory::createOne(['email' => 'admin@pitlane.local', 'userRole' => UserRole::Admin]);
+        UserFactory::createOne(['email' => 'admin@pitlane.local', 'name' => 'Admin', 'userRole' => UserRole::Admin]);
 
-        $user = UserFactory::createOne(['email' => 'owner@pitlane.local', 'userRole' => UserRole::Owner]);
+        $user = UserFactory::createOne(['email' => 'owner@pitlane.local', 'name' => 'Owner', 'userRole' => UserRole::Owner]);
         $this->assign($user, $servers);
 
-        $firstOperator = UserFactory::createOne(['email' => 'operator1@pitlane.local']);
+        $firstOperator = UserFactory::createOne(['email' => 'operator1@pitlane.local', 'name' => 'Operator One']);
         $this->assign($firstOperator, \array_slice($servers, 0, 3));
 
-        $secondOperator = UserFactory::createOne(['email' => 'operator2@pitlane.local']);
+        $secondOperator = UserFactory::createOne(['email' => 'operator2@pitlane.local', 'name' => 'Operator Two']);
         $this->assign($secondOperator, \array_slice($servers, 3));
 
         $this->entityManager->flush();
