@@ -31,10 +31,9 @@ step is introduced. It plugs into AssetMapper: `assets/styles/app.css`
 imports `tailwindcss`, and the compiled output is served through the
 existing `importmap('app')` in `base.html.twig`.
 
-Tailwind v4 is configured from CSS (no `tailwind.config.js`). Dark mode
-is class-based: `app.css` declares the `dark` variant and a dark base
-layer, and `<html>` carries `class="dark"`, so the admin UI renders dark
-by default while leaving room for a future light theme.
+Tailwind v4 is configured from CSS (no `tailwind.config.js`): the design
+tokens live in `app.css` under `@theme`. The UI has a single dark theme,
+with no `dark` variant (see "Update: new interface").
 
 Developer and bootstrap ergonomics:
 
@@ -74,22 +73,45 @@ whether to port that CSS as is and drop Tailwind, or keep Tailwind.
   motion durations and easings, timing-tower grid) move into Tailwind's
   `@theme` in `assets/styles/app.css`. They are the single source of
   truth.
-- Components are rewritten with utilities in the Twig templates.
-  `@apply` is used only for components repeated across many templates
-  (buttons, inputs, tags, table rows). The prototype CSS is a reference,
-  not copied.
-- The design has a single dark theme. The class-based `dark` variant and
-  the `class="dark"` on `<html>` can go, unless a light theme is planned.
+- Page layouts are written with utilities in the Twig templates. Only
+  components repeated on three or more pages go through `@apply` in
+  `@layer components`; those are transcribed from the prototype's
+  `components.css` with its class names. The rest of the prototype CSS
+  is a reference, not copied.
+- The design has a single dark theme: no `dark` variant and no
+  `class="dark"` on `<html>`.
 - Fonts are self-hosted (no Google Fonts) and icons come from a static
   SVG sprite.
 
 Consequences: no second styling system to maintain and no Node toolchain,
 but every prototype component has to be translated into utilities; the
-token names must match `DESIGN.md` so design and code stay comparable.
+token names follow the prototype's `tokens.css` (the `DESIGN.md` tokens)
+so design and code stay comparable.
 
 Rejected: porting `tokens.css` and `components.css` without Tailwind
 (no translation work, but it reverses this record and the existing
 templates), and running both side by side (two systems to keep in sync).
+
+### Tokens in `@theme` (#217)
+
+- `app.css` resets Tailwind's default colours, radii and breakpoints and
+  declares only the Timing Tower ones: seven colours, every `rounded-*`
+  at 0, one breakpoint at 900px (`desktop:` / `max-desktop:`).
+- The type scale is `text-<role>` (size, line-height, weight, tracking);
+  condensed roles add `font-condensed uppercase`.
+- The spacing steps (4, 8, 12, 16, 24, 48px) are Tailwind's 4px
+  multiplier (`p-1` … `p-12`), not named keys: a `--spacing-sm` would
+  override `max-w-sm`. Component sizes keep their `tokens.css` name
+  under the spacing prefix (`--spacing-row-height` gives `h-row-height`,
+  `--spacing-col-track` gives `w-col-track`); the tower grid is
+  `grid-cols-tower`.
+- The repeated components are the status square, button, timing tower
+  and row, panel, tag, chip, field and flash (`.sq`, `.btn--primary`,
+  `.icon-btn`, `.row .c-pos`, ...).
+- Tailwind's default type, weight and shadow scales stay for now: the
+  existing templates still use them, along with the dropped palette and
+  `sm:`/`lg:` breakpoints, until each screen moves to the new interface
+  (#222 to #229).
 
 ## Alternatives considered
 

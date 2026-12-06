@@ -1,38 +1,406 @@
 @import "tailwindcss";
 
 /*
- * Class-based dark mode: dark styles apply when <html> (or an ancestor)
- * carries the `dark` class, instead of following the OS preference.
- */
-@custom-variant dark (&:where(.dark, .dark *));
-
-/*
- * Site palette — a flat, clean dark theme: near-black bluish background,
- * dark-grey surfaces, crisp borders, and a vivid F1-red accent. Each token
- * generates matching Tailwind utilities (bg-*, text-*, border-*).
- * White on `brand` clears WCAG AA (~5:1); muted text on surfaces clears AA too.
+ * Timing Tower design tokens: docs/design/DESIGN.md (front matter, Layout, Shapes, Motion),
+ * with the names of the prototype's tokens.css so design and code grep alike. Each
+ * namespaced token generates matching utilities (bg-brand, text-title, h-row-height,
+ * grid-cols-tower, ...). Colours, radii and breakpoints replace Tailwind's defaults
+ * outright; the default type, weight and shadow scales still exist for the templates not
+ * yet moved to the new interface, and new templates use the roles below only.
  */
 @theme {
-    --color-bg: #0f1115;
-    --color-surface: #171a21;
-    --color-surface-hover: #232833;
-    --color-border: #262b35;
-    --color-border-strong: #2c313c;
-    --color-fg: #e6e8eb;
-    --color-muted: #a7adba;
-    --color-brand: #e10600;
-    --color-brand-hover: #c40500;
+    /*
+     * Colours: two greys, one action blue, three race flags. There is no white and no
+     * separate border colour: `surface` is both a fill and the 1px rule. The default
+     * Tailwind palette is dropped so no other colour can slip in.
+     * Contrast on `bg`: fg 10.79:1, brand 9.37:1, status-error 4.93:1. Small red text never
+     * sits on `surface` (3.84:1).
+     */
+    --color-*: initial;
+    --color-bg: #090909;
+    --color-surface: #242424;
+    --color-fg: #bdbfc0;
+    --color-brand: #67bbeb;
+    --color-status-running: #24cf82;
+    --color-status-unknown: #f3d24b;
+    --color-status-error: #ee3537;
+
+    /* Typefaces (self-hosted in #218). Saira carries body text, Saira Condensed the broadcast voice. */
+    --font-condensed: "Saira Condensed", sans-serif;
+    --font-body: "Saira", sans-serif;
+    --default-font-family: var(--font-body);
+
+    /*
+     * Type scale: text-<role> sets size, line-height, weight and tracking. Pair the condensed
+     * roles with `font-condensed uppercase` (The Broadcast Case Rule).
+     */
+    --text-display: 112px;
+    --text-display--line-height: 0.82;
+    --text-display--font-weight: 800;
+    --text-display--letter-spacing: -0.01em;
+    --text-headline: 46px;
+    --text-headline--line-height: 1;
+    --text-headline--font-weight: 700;
+    --text-title: 27px;
+    --text-title--line-height: 1;
+    --text-title--font-weight: 700;
+    --text-title--letter-spacing: 0.02em;
+    --text-panel-title: 24px;
+    --text-panel-title--line-height: 1;
+    --text-panel-title--font-weight: 700;
+    --text-panel-title--letter-spacing: 0.03em;
+    --text-body: 15px;
+    --text-body--line-height: 1.4;
+    --text-body--font-weight: 400;
+    --text-body-small: 14px;
+    --text-body-small--line-height: 1.35;
+    --text-body-small--font-weight: 400;
+    --text-label: 17px;
+    --text-label--line-height: 1;
+    --text-label--font-weight: 600;
+    --text-label--letter-spacing: 0.05em;
+    --text-button: 15px;
+    --text-button--line-height: 1;
+    --text-button--font-weight: 600;
+    --text-button--letter-spacing: 0.05em;
+    --text-label-small: 14px;
+    --text-label-small--line-height: 1;
+    --text-label-small--font-weight: 500;
+    --text-label-small--letter-spacing: 0.08em;
+
+    /*
+     * Spacing steps xs 4 / sm 8 / md 12 / lg 16 / xl 24 / 2xl 48px are the 4px multiplier:
+     * p-1, p-2, p-3, p-4, p-6, p-12. They are not named spacing keys on purpose: a
+     * `--spacing-sm` would take over `max-w-sm` from the container scale.
+     */
+    --spacing: 4px;
+
+    /*
+     * Component dimensions (DESIGN.md › Components, Layout), named as in tokens.css with the
+     * spacing prefix so they drive sizing utilities: h-button-height, w-pos-width, ...
+     */
+    --spacing-button-height: 34px;
+    --spacing-row-height: 56px;
+    --spacing-pos-width: 52px;
+    --spacing-status-size: 14px;
+    --spacing-code-width: 60px;
+    --spacing-code-height: 40px;
+    --spacing-banner-height: 60px;
+    --spacing-gauge-gap: 3px;
+    --button-padding: 0 14px 0 12px;
+    --panel-padding: 16px 20px 12px;
+    --counter-padding: 8px 16px;
+    --rule: 1px solid var(--color-surface);
+    --focus-ring: 2px solid var(--color-brand);
+    --focus-offset: 2px;
+
+    /*
+     * Timing tower grid (grid-cols-tower): position · status square · name · track · status
+     * word · CPU gauge · slots. The CPU gauge column takes the track width, as in the prototype.
+     */
+    --spacing-col-status: 30px;
+    --spacing-col-track: 212px;
+    --spacing-col-state: 124px;
+    --spacing-col-slots: 64px;
+    --grid-template-columns-tower: var(--spacing-pos-width) var(--spacing-col-status) minmax(0, 1fr)
+        var(--spacing-col-track) var(--spacing-col-state) var(--spacing-col-track) var(--spacing-col-slots);
+
+    /* Square corners everywhere: every themed rounded-* utility (and rounded-none) resolves to 0. */
+    --radius-*: initial;
+    --radius: 0px;
+    --radius-xs: 0px;
+    --radius-sm: 0px;
+    --radius-md: 0px;
+    --radius-lg: 0px;
+    --radius-xl: 0px;
+    --radius-2xl: 0px;
+    --radius-3xl: 0px;
+    --radius-4xl: 0px;
+    --radius-full: 0px;
+
+    /*
+     * Motion: wipes and slides, exponential ease-out in, ease-in out, exits faster than
+     * entrances. Use durations as duration-(--dur-state); plain `transition-colors` gets the
+     * 120ms feedback duration by default.
+     */
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+    --dur-feedback: 120ms;
+    --dur-state: 200ms;
+    --dur-layout: 320ms;
+    --dur-focal: 480ms;
+    --dur-exit: 150ms;
+    --hatch-shift: 5.657px;
+    --hatch-shift-wide: 11.314px;
+    --default-transition-duration: var(--dur-feedback);
+    --default-transition-timing-function: var(--ease-out);
+
+    /* One breakpoint (DESIGN.md › Layout › Phone): phone below 900px (max-desktop:), full layout from 900px (desktop:). */
+    --breakpoint-*: initial;
+    --breakpoint-desktop: 900px;
 }
 
 @layer base {
     body {
-        @apply bg-bg text-fg antialiased;
+        @apply bg-bg font-body text-body text-fg tabular-nums antialiased;
         color-scheme: dark;
+    }
+
+    /* Every link is an action, so it is Daytona Blue (The One Blue Rule). */
+    a {
+        @apply text-brand no-underline hover:underline;
     }
 
     /* Global keyboard-focus indicator — visible on every interactive element. */
     :focus-visible {
-        @apply outline-none ring-2 ring-brand ring-offset-2 ring-offset-bg;
+        outline: var(--focus-ring);
+        outline-offset: var(--focus-offset);
+    }
+}
+
+/*
+ * Components repeated on three or more pages, transcribed from the prototype's
+ * components.css (private design repo) with the same class names, so design and code stay
+ * comparable. Everything else stays utilities in the template. Motion rules (wipes, flips,
+ * running hatch) come with the screens that use them.
+ */
+@layer components {
+    /* Status square and status word: a flag colour, or an outline when there is no status colour. */
+    .sq {
+        @apply inline-block size-status-size flex-none;
+    }
+
+    .sq.running {
+        @apply bg-status-running;
+    }
+
+    .sq.error {
+        @apply bg-status-error;
+    }
+
+    .sq.unknown {
+        @apply bg-status-unknown;
+    }
+
+    .sq.stopped {
+        @apply border border-fg;
+    }
+
+    .sq.notcreated {
+        @apply border border-dashed border-fg;
+    }
+
+    .sq.pending {
+        @apply border border-fg;
+        background: repeating-linear-gradient(45deg, var(--color-fg) 0 1px, transparent 1px var(--spacing));
+    }
+
+    .st {
+        @apply font-condensed text-label uppercase;
+    }
+
+    .st.running {
+        @apply text-status-running;
+    }
+
+    .st.error {
+        @apply text-status-error;
+    }
+
+    .st.unknown {
+        @apply text-status-unknown;
+    }
+
+    /* Buttons: secondary by default; hover swaps fill and label. */
+    .btn {
+        @apply inline-flex h-button-height cursor-pointer items-center justify-center gap-2 border border-brand bg-bg p-(--button-padding) font-condensed text-button whitespace-nowrap text-brand uppercase no-underline transition-colors hover:bg-brand hover:text-bg;
+    }
+
+    .btn svg.i {
+        @apply size-4.5;
+    }
+
+    .btn--primary {
+        @apply bg-brand text-bg hover:bg-bg hover:text-brand;
+    }
+
+    /* No box, still a 24px touch target (WCAG 2.5.8). */
+    .btn--link {
+        @apply h-auto min-h-6 border-0 bg-transparent p-0 hover:bg-transparent hover:text-brand hover:underline;
+    }
+
+    .icon-btn {
+        @apply inline-flex size-button-height cursor-pointer items-center justify-center border border-brand bg-bg p-0 text-brand transition-colors hover:bg-brand hover:text-bg;
+    }
+
+    .icon-btn svg.i {
+        @apply size-6;
+    }
+
+    .btn:disabled,
+    .btn[aria-disabled="true"],
+    .icon-btn:disabled {
+        @apply cursor-not-allowed border-surface bg-bg text-fg;
+    }
+
+    /* Timing tower: a column of rows under a 1px rule; the keyboard ring is drawn on the active row. */
+    .tower {
+        @apply border-t border-surface focus-visible:outline-none;
+    }
+
+    .tower-head {
+        @apply grid h-button-height grid-cols-tower items-center border-b border-surface font-condensed text-label-small uppercase;
+    }
+
+    .tower-head .c-pos {
+        @apply text-center;
+    }
+
+    /*
+     * Timing row (signature component): 56px on a 1px rule, a 1px Daytona Blue outline drawn
+     * inside on hover. The opaque ground keeps two names from overlapping when rows overtake.
+     */
+    .row {
+        @apply relative grid h-row-height cursor-pointer grid-cols-tower items-center border-b border-surface bg-bg outline outline-transparent -outline-offset-1 transition-[outline-color] hover:outline-brand;
+    }
+
+    .row.is-open {
+        @apply border-b-0;
+    }
+
+    .tower:focus-visible .row.is-active {
+        outline: var(--focus-ring);
+        outline-offset: calc(-1 * var(--focus-offset));
+    }
+
+    .row .c-pos {
+        @apply flex items-center justify-center self-stretch bg-surface font-condensed text-panel-title tracking-normal;
+    }
+
+    .row .c-sq {
+        @apply flex justify-center;
+    }
+
+    .tower-head .c-slots,
+    .row .c-slots {
+        @apply text-right;
+    }
+
+    .row .c-slots {
+        @apply font-condensed text-title tracking-normal;
+    }
+
+    .row .c-slots small {
+        @apply text-label tracking-normal;
+    }
+
+    .panel {
+        @apply min-w-0 border border-surface p-(--panel-padding);
+    }
+
+    .panel > h2 {
+        @apply mb-2 flex items-center gap-2 font-condensed text-panel-title uppercase;
+    }
+
+    .panel > h2 svg.i {
+        @apply size-6;
+    }
+
+    /* Markers on a row, stale data, versions. A tag never makes its row taller. */
+    .tag {
+        @apply inline-flex items-center gap-1 border border-surface px-2 py-1 font-condensed text-label-small whitespace-nowrap text-fg uppercase;
+    }
+
+    .tag .sq {
+        @apply size-2;
+    }
+
+    .tag--error {
+        @apply text-status-error;
+    }
+
+    /* Filter chips, joined edge to edge into one bar. */
+    .chip {
+        @apply inline-flex h-button-height cursor-pointer items-center gap-2 border border-surface bg-bg p-(--button-padding) font-condensed text-button whitespace-nowrap text-brand uppercase underline-offset-4 transition-colors hover:underline aria-pressed:border-brand aria-pressed:bg-brand aria-pressed:text-bg;
+    }
+
+    .chip + .chip {
+        @apply border-l-0;
+    }
+
+    .chip b {
+        @apply font-semibold;
+    }
+
+    /* Fields: one column of at most three track columns, 24px apart. */
+    .fields {
+        @apply grid max-w-[calc(var(--spacing-col-track)*3)] gap-6;
+    }
+
+    .field {
+        @apply flex min-w-0 flex-col gap-1;
+    }
+
+    .field > span,
+    .field > label,
+    .field > legend {
+        @apply font-condensed text-label-small uppercase;
+    }
+
+    .field > label,
+    .field > legend {
+        @apply mb-1;
+    }
+
+    .field > label.choice {
+        @apply font-body text-body tracking-normal normal-case;
+    }
+
+    .field .opt {
+        @apply text-body-small tracking-normal normal-case;
+    }
+
+    .input {
+        @apply h-button-height min-w-0 border border-surface bg-bg px-3 text-fg transition-colors placeholder:text-fg;
+    }
+
+    .input:focus {
+        @apply border-brand;
+        outline: var(--focus-ring);
+        outline-offset: var(--focus-offset);
+    }
+
+    .input[aria-invalid="true"] {
+        @apply border-2 border-status-error px-[calc(var(--spacing)*3-1px)];
+    }
+
+    .field-error {
+        @apply text-body-small text-status-error empty:hidden;
+    }
+
+    /* Flash messages stack between the page head and the content. */
+    .flash-zone {
+        @apply mb-4 flex flex-col gap-2 empty:hidden;
+    }
+
+    .flash {
+        @apply flex items-center gap-3 border border-surface py-2 pr-2 pl-4;
+    }
+
+    .flash p {
+        @apply flex-1;
+    }
+
+    .flash--error {
+        @apply border-status-error;
+    }
+
+    .flash .close {
+        @apply inline-flex cursor-pointer border-0 bg-transparent p-2 text-brand transition-colors;
+    }
+
+    .flash .close svg.i {
+        @apply size-4.5;
     }
 }
 
@@ -40,7 +408,7 @@
  * Tom Select (symfony/ux-autocomplete) ships a hardcoded light theme, and it copies the app's input
  * utility classes (border, bg, padding, radius) onto its own `.ts-wrapper`. So the wrapper already
  * draws the field: strip Tom Select's inner `.ts-control` box to avoid a doubled "field in a field",
- * move the focus ring to the wrapper, and restyle the detached dropdown with the app's dark tokens.
+ * move the focus ring to the wrapper, and restyle the detached dropdown with the app's tokens.
  * The `.ts-wrapper` prefix raises specificity above the vendor stylesheet, whatever the load order.
  */
 .ts-wrapper .ts-control,
@@ -65,44 +433,40 @@
 .ts-wrapper .ts-control input::placeholder {
     font-size: inherit !important;
     line-height: inherit !important;
-}
-
-.ts-wrapper .ts-control input {
     color: var(--color-fg) !important;
 }
 
-.ts-wrapper .ts-control input::placeholder {
-    color: var(--color-muted) !important;
-}
-
+/* Flat like everything else: no shadow, square corners. */
 .ts-wrapper .ts-dropdown,
 .ts-wrapper .ts-dropdown.single {
-    background: var(--color-surface);
-    border-color: var(--color-border);
-    box-shadow: 0 1px 3px rgb(0 0 0 / 0.4);
+    background: var(--color-bg);
+    border: var(--rule);
+    border-radius: 0;
+    box-shadow: none;
     color: var(--color-fg);
 }
 
 .ts-wrapper .ts-dropdown .option,
 .ts-wrapper .ts-dropdown .optgroup-header {
     background: transparent;
-    color: var(--color-fg);
+    color: var(--color-brand);
 }
 
+/* Same as a menu item on hover: the option fills with brand. */
 .ts-wrapper .ts-dropdown .active {
-    background-color: var(--color-surface-hover);
-    color: var(--color-fg);
+    background-color: var(--color-brand);
+    color: var(--color-bg);
 }
 
 .ts-wrapper .ts-dropdown [data-selectable] .highlight {
     background: color-mix(in srgb, var(--color-brand) 30%, transparent);
-    border-radius: 1px;
+    border-radius: 0;
 }
 
 .ts-wrapper.single .ts-control::after {
-    border-top-color: var(--color-muted);
+    border-top-color: var(--color-brand);
 }
 
 .ts-wrapper.single.dropdown-active .ts-control::after {
-    border-bottom-color: var(--color-muted);
+    border-bottom-color: var(--color-brand);
 }
