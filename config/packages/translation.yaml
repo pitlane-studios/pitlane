@@ -1,7 +1,8 @@
 framework:
     default_locale: en
-    # Interface languages the application ships; #185 adds French.
-    enabled_locales: ['en']
+    # Interface languages the application ships. English is the source language: translation keys
+    # are the English strings, so `en` needs no catalogue and is the fallback for a missing key.
+    enabled_locales: ['en', 'fr']
     translator:
         default_path: '%kernel.project_dir%/translations'
         providers:

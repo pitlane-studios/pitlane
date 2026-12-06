@@ -26,6 +26,9 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\CurrentUser;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+use function Symfony\Component\Translation\t;
 
 /**
  * Self-service account settings: any signed-in user editing their own profile, email or password. There
@@ -38,6 +41,7 @@ final class AccountController extends AbstractController
     public function __construct(
         private readonly UserRepositoryInterface $userRepository,
         private readonly UserPasswordHasherInterface $userPasswordHasher,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -60,7 +64,7 @@ final class AccountController extends AbstractController
             $profileFormData->applyTo($user);
             $this->userRepository->save($user);
 
-            $this->addFlash('success', 'Profile updated.');
+            $this->addFlash('success', t('Profile updated.'));
 
             return $this->redirectToRoute('app_account_edit');
         }
@@ -72,7 +76,7 @@ final class AccountController extends AbstractController
 
         if ($form->isSubmitted() && $form->isValid()) {
             if (!$this->userPasswordHasher->isPasswordValid($user, $accountFormData->currentPassword)) {
-                $form->get('currentPassword')->addError(new FormError('Current password is incorrect.'));
+                $form->get('currentPassword')->addError(new FormError($this->translator->trans('Current password is incorrect.', domain: 'validators')));
             } else {
                 $accountFormData->applyTo($user);
 
@@ -82,7 +86,7 @@ final class AccountController extends AbstractController
 
                 $this->userRepository->save($user);
 
-                $this->addFlash('success', 'Account updated.');
+                $this->addFlash('success', t('Account updated.'));
 
                 return $this->redirectToRoute('app_account_edit');
             }

@@ -84,6 +84,9 @@ jobs:
       - name: Doctrine schema validate
         run: docker compose exec -T app bin/console doctrine:schema:validate
 
+      - name: Missing translations
+        run: docker compose exec -T app bin/console debug:translation fr --only-missing
+
   tests:
     name: Tests
     needs: build

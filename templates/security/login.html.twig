@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Sign in — Pitlane{% endblock %}
+{% block title %}{{ 'Sign in'|trans }} — Pitlane{% endblock %}
 
 {% block body %}
     <div class="flex min-h-[80vh] items-center justify-center">
@@ -18,13 +18,13 @@
 
             <form method="post" class="flex flex-col gap-4">
                 <div>
-                    <label for="inputEmail" class="mb-1.5 block text-sm text-muted">Email</label>
+                    <label for="inputEmail" class="mb-1.5 block text-sm text-muted">{{ 'Email'|trans }}</label>
                     <input type="email" value="{{ last_username }}" name="_username" id="inputEmail" autocomplete="email" required autofocus
                            class="w-full rounded-md border border-border-strong bg-bg px-3 py-2 text-sm text-fg placeholder-muted/60">
                 </div>
 
                 <div>
-                    <label for="inputPassword" class="mb-1.5 block text-sm text-muted">Password</label>
+                    <label for="inputPassword" class="mb-1.5 block text-sm text-muted">{{ 'Password'|trans }}</label>
                     <input type="password" name="_password" id="inputPassword" autocomplete="current-password" required
                            class="w-full rounded-md border border-border-strong bg-bg px-3 py-2 text-sm text-fg placeholder-muted/60">
                 </div>
@@ -33,9 +33,20 @@
 
                 <button type="submit"
                         class="w-full rounded-md bg-brand px-4 py-2.5 text-sm font-semibold text-fg hover:bg-brand-hover">
-                    Sign in
+                    {{ 'Sign in'|trans }}
                 </button>
             </form>
+
+            {# Each language is named in itself, so a visitor finds theirs whatever the page shows. #}
+            <nav aria-label="{{ 'Language'|trans }}" class="mt-6 flex justify-center gap-4 text-sm">
+                {% for locale in app.enabled_locales %}
+                    {% if locale == app.request.locale %}
+                        <span aria-current="true" lang="{{ locale }}" class="text-fg">{{ locale|language_name(locale) }}</span>
+                    {% else %}
+                        <a href="{{ path('app_login', {lang: locale}) }}" hreflang="{{ locale }}" lang="{{ locale }}" class="text-muted hover:text-fg">{{ locale|language_name(locale) }}</a>
+                    {% endif %}
+                {% endfor %}
+            </nav>
         </div>
     </div>
 {% endblock %}

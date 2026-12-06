@@ -11,31 +11,31 @@
 
 {% import _self as ui %}
 
-{% block title %}Account settings · Pitlane{% endblock %}
+{% block title %}{{ 'Account settings'|trans }} · Pitlane{% endblock %}
 
 {% block body %}
     <div class="mx-auto max-w-lg">
         <div class="mb-6">
-            <h1 class="text-2xl font-semibold tracking-tight text-fg">Account settings</h1>
+            <h1 class="text-2xl font-semibold tracking-tight text-fg">{{ 'Account settings'|trans }}</h1>
             <p class="mt-1 text-sm text-muted">{{ app.user.userIdentifier }}</p>
         </div>
 
         {% if impersonating %}
-            <p class="mb-6 rounded-md border border-border bg-surface px-4 py-3 text-sm text-muted">This account is read-only while you impersonate it: only its owner can change it. To manage it, exit impersonation and go through Users.</p>
+            <p class="mb-6 rounded-md border border-border bg-surface px-4 py-3 text-sm text-muted">{{ 'This account is read-only while you impersonate it: only its owner can change it. To manage it, exit impersonation and go through Users.'|trans }}</p>
         {% endif %}
 
         {{ form_start(profileForm, {attr: {class: 'mb-8 flex flex-col gap-6'}}) }}
             {{ form_errors(profileForm) }}
 
             <fieldset class="flex flex-col gap-4 rounded-lg border border-border bg-surface p-5">
-                <legend class="px-1 text-sm font-semibold uppercase tracking-wide text-muted">Profile</legend>
-                {{ ui.field(profileForm.name, 'Name', null) }}
-                {{ ui.field(profileForm.driverCode, 'Driver code', 'Three letters shown next to your name, like on a timing tower.') }}
-                {{ ui.field(profileForm.locale, 'Language', null) }}
+                <legend class="px-1 text-sm font-semibold uppercase tracking-wide text-muted">{{ 'Profile'|trans }}</legend>
+                {{ ui.field(profileForm.name, 'Name'|trans, null) }}
+                {{ ui.field(profileForm.driverCode, 'Driver code'|trans, 'Three letters shown next to your name, like on a timing tower.'|trans) }}
+                {{ ui.field(profileForm.locale, 'Language'|trans, null) }}
             </fieldset>
 
             <div class="flex items-center justify-end gap-3">
-                <button type="submit"{% if impersonating %} disabled{% endif %} class="rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50">Save profile</button>
+                <button type="submit"{% if impersonating %} disabled{% endif %} class="rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50">{{ 'Save profile'|trans }}</button>
             </div>
         {{ form_end(profileForm) }}
 
@@ -43,20 +43,20 @@
             {{ form_errors(form) }}
 
             <fieldset class="flex flex-col gap-4 rounded-lg border border-border bg-surface p-5">
-                <legend class="px-1 text-sm font-semibold uppercase tracking-wide text-muted">Email</legend>
-                {{ ui.field(form.email, 'Email', null) }}
+                <legend class="px-1 text-sm font-semibold uppercase tracking-wide text-muted">{{ 'Email'|trans }}</legend>
+                {{ ui.field(form.email, 'Email'|trans, null) }}
             </fieldset>
 
             <fieldset class="flex flex-col gap-4 rounded-lg border border-border bg-surface p-5">
-                <legend class="px-1 text-sm font-semibold uppercase tracking-wide text-muted">Password</legend>
-                {{ ui.field(form.currentPassword, 'Current password', 'Required to change your email or password.') }}
-                {{ ui.field(form.newPassword.first, 'New password', 'Leave blank to keep the current password. At least 12 characters otherwise.') }}
-                {{ ui.field(form.newPassword.second, 'Repeat new password', null) }}
+                <legend class="px-1 text-sm font-semibold uppercase tracking-wide text-muted">{{ 'Password'|trans }}</legend>
+                {{ ui.field(form.currentPassword, 'Current password'|trans, 'Required to confirm a new email or password.'|trans) }}
+                {{ ui.field(form.newPassword.first, 'New password'|trans, 'Leave blank to keep the current password. At least 12 characters otherwise.'|trans) }}
+                {{ ui.field(form.newPassword.second, 'Repeat new password'|trans, null) }}
                 {{ form_errors(form.newPassword) }}
             </fieldset>
 
             <div class="flex items-center justify-end gap-3">
-                <button type="submit"{% if impersonating %} disabled{% endif %} class="rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50">Save changes</button>
+                <button type="submit"{% if impersonating %} disabled{% endif %} class="rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50">{{ 'Save changes'|trans }}</button>
             </div>
         {{ form_end(form) }}
     </div>

@@ -782,6 +782,70 @@ final class ServerControllerTest extends WebTestCase
         self::assertSelectorNotExists('[role="alert"]');
     }
 
+    public function test_a_french_user_sees_the_start_failure_flash_in_french_with_the_reason(): void
+    {
+        $server = $this->persistServer('Broken Start', portOffset: 23);
+        $id = (int) $server->getId();
+
+        $dockerService = $this->mockDocker(status: 'stopped');
+        $dockerService->expects(self::once())->method('startServer')->willThrowException(new RuntimeException('daemon down'));
+        $this->stubPorts(['tcp' => true, 'udp' => null, 'http' => true]);
+
+        $this->kernelBrowser->loginUser($this->persistFrenchOwner());
+        $this->submitControl($id, 'start');
+
+        self::assertResponseRedirects(\sprintf('/server/%d', $id));
+        $this->kernelBrowser->followRedirect();
+        self::assertSelectorTextContains('body', "Impossible de démarrer le serveur «\u{202F}Broken Start\u{202F}». daemon down");
+    }
+
+    public function test_a_french_user_sees_the_stop_success_flash_in_french(): void
+    {
+        $server = $this->persistServer('Stoppable Ring', portOffset: 21);
+        $id = (int) $server->getId();
+
+        $dockerService = $this->mockDocker(status: 'running');
+        $dockerService->expects(self::once())->method('stopServer');
+        $this->stubPorts(['tcp' => true, 'udp' => null, 'http' => true]);
+
+        $this->kernelBrowser->loginUser($this->persistFrenchOwner());
+        $this->submitControl($id, 'stop');
+
+        $this->kernelBrowser->followRedirect();
+        self::assertSelectorTextContains('body', "Serveur «\u{202F}Stoppable Ring\u{202F}» arrêté.");
+    }
+
+    public function test_a_french_user_sees_the_delete_failure_flash_in_french_with_the_reason(): void
+    {
+        $server = $this->persistServer('Broken Delete', portOffset: 26);
+        $id = (int) $server->getId();
+
+        $dockerService = $this->mockDocker(status: 'stopped');
+        $dockerService->expects(self::once())->method('removeContainer')->willThrowException(new RuntimeException('daemon down'));
+        $this->stubPorts(['tcp' => true, 'udp' => null, 'http' => true]);
+
+        $this->kernelBrowser->loginUser($this->persistFrenchOwner());
+        $this->submitDelete($id);
+
+        $this->kernelBrowser->followRedirect();
+        self::assertSelectorTextContains('body', "Impossible de supprimer le serveur «\u{202F}Broken Delete\u{202F}». daemon down");
+    }
+
+    public function test_a_french_user_sees_the_port_conflict_error_in_french(): void
+    {
+        $this->persistServer('Existing Monza', portOffset: 0);
+
+        $this->kernelBrowser->loginUser($this->persistFrenchOwner());
+        $payload = $this->validPayload();
+        $payload['tcpPort'] = '9600';
+        $payload['udpPort'] = '9998';
+        $payload['httpPort'] = '9999';
+        $this->submitForm($payload);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('body', 'Un ou plusieurs des ports choisis sont déjà utilisés par un autre serveur.');
+    }
+
     #[Override]
     protected function tearDown(): void
     {
@@ -909,6 +973,16 @@ final class ServerControllerTest extends WebTestCase
         $user->setPassword('hashed-password');
 
         $this->entityManager->persist($user);
+        $this->entityManager->flush();
+
+        return $user;
+    }
+
+    private function persistFrenchOwner(): User
+    {
+        $user = $this->persistUser('owner@pitlane.test', UserRole::Owner);
+        $user->setLocale('fr');
+
         $this->entityManager->flush();
 
         return $user;

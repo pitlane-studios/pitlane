@@ -1,0 +1,40 @@
+# French messages of Pitlane's own constraints and form errors. Symfony ships the French messages
+# of its built-in constraints. Keys are the English source strings.
+
+# Accounts and users
+'This email address is already in use.': 'Cette adresse e-mail est déjà utilisée.'
+'Please enter your current password.': 'Saisissez votre mot de passe actuel.'
+'Current password is incorrect.': 'Le mot de passe actuel est incorrect.'
+'Please enter a password.': 'Saisissez un mot de passe.'
+'The password fields must match.': 'Les deux mots de passe doivent être identiques.'
+'Choose a valid role.': 'Choisissez un rôle valide.'
+'The owner role cannot be changed.': 'Le rôle de propriétaire ne peut pas être modifié.'
+'Only the owner can promote a user to admin.': 'Seul le propriétaire peut promouvoir un utilisateur au rang d’administrateur.'
+'Please enter a driver code.': 'Saisissez un code pilote.'
+'Use three letters, A to Z.': 'Utilisez trois lettres, de A à Z.'
+'This driver code is already taken.': 'Ce code pilote est déjà pris.'
+'Choose one of the available languages.': 'Choisissez l’une des langues disponibles.'
+
+# Password strength
+'The password must be at least 12 characters long.': 'Le mot de passe doit contenir au moins 12 caractères.'
+'The password cannot be longer than 128 characters.': 'Le mot de passe ne peut pas dépasser 128 caractères.'
+'The password must contain at least one uppercase letter.': 'Le mot de passe doit contenir au moins une majuscule.'
+'The password must contain at least one lowercase letter.': 'Le mot de passe doit contenir au moins une minuscule.'
+'The password must contain at least one digit.': 'Le mot de passe doit contenir au moins un chiffre.'
+'The password must contain at least one of these symbols: {{ symbols }}.': 'Le mot de passe doit contenir au moins l’un de ces symboles : {{ symbols }}.'
+'The password can only contain letters, digits and these symbols: {{ symbols }}.': 'Le mot de passe ne peut contenir que des lettres, des chiffres et ces symboles : {{ symbols }}.'
+
+# Servers
+'This name must contain at least one letter or number.': 'Ce nom doit contenir au moins une lettre ou un chiffre.'
+'This name is reserved by the platform and cannot be used.': 'Ce nom est réservé par la plateforme et ne peut pas être utilisé.'
+'A server with a similar name already exists.': 'Un serveur avec un nom proche existe déjà.'
+'This value must not contain line breaks, "[", "]", "/", "\", "..", or leading or trailing whitespace.': 'Cette valeur ne doit contenir ni saut de ligne, ni « [ », « ] », « / », « \ », « .. », ni espace au début ou à la fin.'
+'This port is reserved by the platform and cannot be used.': 'Ce port est réservé par la plateforme et ne peut pas être utilisé.'
+'The HTTP port must differ from the TCP port.': 'Le port HTTP doit être différent du port TCP.'
+'One or more of the chosen ports is already used by another server.': 'Un ou plusieurs des ports choisis sont déjà utilisés par un autre serveur.'
+'The admin password is required.': 'Le mot de passe administrateur est requis.'
+'The admin password must be at least 8 characters long.': 'Le mot de passe administrateur doit contenir au moins 8 caractères.'
+'The admin password must differ from the join password.': 'Le mot de passe administrateur doit être différent du mot de passe pour rejoindre.'
+
+# Instance settings
+'Enter only a scheme and a host, without a path.': 'Saisissez seulement un schéma et un hôte, sans chemin.'
