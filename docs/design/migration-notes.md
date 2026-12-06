@@ -228,10 +228,12 @@ Stacked in this order, they push the page down and never cover anything:
   (invitation + forgot password). Back-end side: one FormType / validator per
   module rather than one copy per page.
 - **Google Fonts** (Saira, Saira Condensed) are loaded from
-  `fonts.googleapis.com` in the prototype: **to be self-hosted** in production
-  (self-hosted instance, privacy, working without Internet).
+  `fonts.googleapis.com` in the prototype: **self-hosted** in the app
+  (`assets/fonts/`, `assets/styles/fonts.css`, #218) for privacy and to work
+  without Internet.
 - Icons: Material Symbols Sharp as an inline SVG sprite (`PL.ICONS` in
-  `shell.js`): to be ported to a static sprite.
+  `shell.js`): in the app, Symfony UX Icons with the SVGs committed under
+  `assets/icons/` and the `PL.ICONS` names as aliases (#218).
 - The prototype JS is vanilla with no build: it can be split into Stimulus
   controllers, or rewritten.
 - **Motion** (`DESIGN.md` › Motion): `--ease-*` and `--dur-*` tokens in

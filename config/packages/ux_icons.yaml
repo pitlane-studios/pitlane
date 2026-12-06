@@ -1,0 +1,66 @@
+# Full configuration reference: https://symfony.com/bundles/ux-icons/current/index.html#configuration
+#
+# Icons are Material Symbols, Sharp outline, weight 400 (docs/design/DESIGN.md › Icons), committed
+# as SVG files under assets/icons/material-symbols/ and rendered inline with
+# `{{ ux_icon('restart') }}` or `<twig:ux:icon name="restart"/>` (sizing: `svg.i` in app.css).
+# They are never fetched at runtime. To add one, run
+# `bin/console ux:icons:import material-symbols:<name>-outline-sharp` (or `<name>-sharp` when the
+# icon has no outline variant, like expand-more), then give it a short alias below.
+# The set was imported from the Iconify API on 2026-12-06; its paths match
+# @iconify-json/material-symbols@1.2.97, the version DESIGN.md pins.
+ux_icons:
+    # Icons without an aria-label are rendered aria-hidden="true".
+    default_icon_attributes:
+        class: i
+        fill: currentColor
+
+    # Design concept → Material Symbols icon (the prototype's PL.ICONS names, kebab-cased).
+    aliases:
+        add: 'material-symbols:add-outline-sharp'
+        arrow: 'material-symbols:arrow-forward-outline-sharp'
+        back: 'material-symbols:chevron-left-outline-sharp'
+        car: 'material-symbols:directions-car-outline-sharp'
+        check: 'material-symbols:check-outline-sharp'
+        close: 'material-symbols:close-outline-sharp'
+        copy: 'material-symbols:content-copy-outline-sharp'
+        cpu: 'material-symbols:memory-outline-sharp'
+        delete: 'material-symbols:delete-outline-sharp'
+        down: 'material-symbols:arrow-downward-outline-sharp'
+        drivers: 'material-symbols:sports-motorsports-outline-sharp'
+        edit: 'material-symbols:edit-outline-sharp'
+        expand: 'material-symbols:expand-more-sharp'
+        flag: 'material-symbols:sports-score-outline-sharp'
+        group: 'material-symbols:group-outline-sharp'
+        help: 'material-symbols:help-outline-sharp'
+        lan: 'material-symbols:lan-outline-sharp'
+        language: 'material-symbols:language-outline-sharp'
+        lock: 'material-symbols:lock-outline-sharp'
+        logout: 'material-symbols:logout-outline-sharp'
+        menu: 'material-symbols:menu-outline-sharp'
+        more: 'material-symbols:more-vert-outline-sharp'
+        pause: 'material-symbols:pause-outline-sharp'
+        play: 'material-symbols:play-arrow-outline-sharp'
+        ram: 'material-symbols:memory-alt-outline-sharp'
+        remove: 'material-symbols:remove-outline-sharp'
+        restart: 'material-symbols:restart-alt-outline-sharp'
+        road: 'material-symbols:road-outline-sharp'
+        schedule: 'material-symbols:schedule-outline-sharp'
+        search: 'material-symbols:search-outline-sharp'
+        server: 'material-symbols:dns-outline-sharp'
+        settings: 'material-symbols:settings-outline-sharp'
+        stop: 'material-symbols:stop-outline-sharp'
+        terminal: 'material-symbols:terminal-outline-sharp'
+        upload: 'material-symbols:upload-outline-sharp'
+        visibility: 'material-symbols:visibility-outline-sharp'
+        visibility-off: 'material-symbols:visibility-off-outline-sharp'
+        warning: 'material-symbols:warning-outline-sharp'
+
+    # A self-hosted instance never calls the Iconify API to render a page. A missing icon is a bug
+    # caught by tests/Icons/IconAliasesTest.php; in production it renders nothing rather than
+    # breaking the page.
+    iconify:
+        on_demand: false
+
+when@prod:
+    ux_icons:
+        ignore_not_found: true

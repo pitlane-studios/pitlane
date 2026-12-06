@@ -8,7 +8,7 @@ alwaysApply: false
 
 ## One Test Per Source File, Same Path
 
-A test sits at the mirror of its subject: `src/Security/Voter/UserVoter.php` is covered by `tests/Security/Voter/UserVoterTest.php`. Extend the lightest base that does the job — plain `TestCase` for an isolated class, `KernelTestCase` when you need the container, `WebTestCase` for a full HTTP round-trip.
+A test sits at the mirror of its subject: `src/Security/Voter/UserVoter.php` is covered by `tests/Security/Voter/UserVoterTest.php`. Configuration with no source file to mirror (the icon aliases in `config/packages/ux_icons.yaml`) gets a test under a folder named for what it guards, such as `tests/Icons/`. Extend the lightest base that does the job — plain `TestCase` for an isolated class, `KernelTestCase` when you need the container, `WebTestCase` for a full HTTP round-trip.
 
 ## The Gates
 

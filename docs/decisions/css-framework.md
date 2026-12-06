@@ -80,8 +80,8 @@ whether to port that CSS as is and drop Tailwind, or keep Tailwind.
   is a reference, not copied.
 - The design has a single dark theme: no `dark` variant and no
   `class="dark"` on `<html>`.
-- Fonts are self-hosted (no Google Fonts) and icons come from a static
-  SVG sprite.
+- Fonts are self-hosted (no Google Fonts) and icons are committed SVGs
+  rendered inline by Symfony UX Icons (#218), never fetched at runtime.
 
 Consequences: no second styling system to maintain and no Node toolchain,
 but every prototype component has to be translated into utilities; the
