@@ -25,6 +25,11 @@ interface UserRepositoryInterface extends ObjectRepository, PasswordUpgraderInte
     public function ownerExists(): bool;
 
     /**
+     * Whether a stored user already holds this driver code.
+     */
+    public function driverCodeExists(string $driverCode): bool;
+
+    /**
      * Persists the given user and flushes it to the database.
      */
     public function save(User $user): void;

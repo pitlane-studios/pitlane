@@ -14,8 +14,10 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Dto\AccountFormData;
+use App\Dto\ProfileFormData;
 use App\Entity\User;
 use App\Form\AccountType;
+use App\Form\ProfileType;
 use App\Repository\UserRepositoryInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
@@ -41,6 +43,22 @@ final class AccountController extends AbstractController
     #[Route(path: '/account', name: 'app_account_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, #[CurrentUser] User $user): Response
     {
+        // Profile (name, driver code, language) saves without the current password; the e-mail and
+        // password form below still asks for it. Each form posts under its own name, so only the
+        // submitted one is handled.
+        $profileFormData = ProfileFormData::fromUser($user);
+        $profileForm = $this->createForm(ProfileType::class, $profileFormData);
+        $profileForm->handleRequest($request);
+
+        if ($profileForm->isSubmitted() && $profileForm->isValid()) {
+            $profileFormData->applyTo($user);
+            $this->userRepository->save($user);
+
+            $this->addFlash('success', 'Profile updated.');
+
+            return $this->redirectToRoute('app_account_edit');
+        }
+
         $accountFormData = AccountFormData::fromUser($user);
 
         $form = $this->createForm(AccountType::class, $accountFormData);
@@ -64,6 +82,6 @@ final class AccountController extends AbstractController
             }
         }
 
-        return $this->render('account/edit.html.twig', ['form' => $form]);
+        return $this->render('account/edit.html.twig', ['form' => $form, 'profileForm' => $profileForm]);
     }
 }

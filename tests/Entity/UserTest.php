@@ -88,6 +88,42 @@ final class UserTest extends TestCase
         self::assertSame(UserRole::Admin, $user->getRole());
     }
 
+    public function test_new_user_has_no_name_driver_code_or_locale(): void
+    {
+        $user = new User('operator@pitlane.test', UserRole::Operator);
+
+        self::assertSame('', $user->getName());
+        self::assertSame('', $user->getDriverCode());
+        self::assertNull($user->getLocale());
+    }
+
+    public function test_name_can_be_set_fluently(): void
+    {
+        $user = new User('operator@pitlane.test', UserRole::Operator);
+
+        self::assertSame($user, $user->setName('Max Verstappen'));
+        self::assertSame('Max Verstappen', $user->getName());
+    }
+
+    public function test_driver_code_can_be_set_fluently(): void
+    {
+        $user = new User('operator@pitlane.test', UserRole::Operator);
+
+        self::assertSame($user, $user->setDriverCode('MAX'));
+        self::assertSame('MAX', $user->getDriverCode());
+    }
+
+    public function test_locale_can_be_set_and_cleared_fluently(): void
+    {
+        $user = new User('operator@pitlane.test', UserRole::Operator);
+
+        self::assertSame($user, $user->setLocale('en'));
+        self::assertSame('en', $user->getLocale());
+
+        self::assertSame($user, $user->setLocale(null));
+        self::assertNull($user->getLocale());
+    }
+
     public function test_assigned_servers_can_be_replaced_wholesale(): void
     {
         $user = new User('operator@pitlane.test', UserRole::Operator);

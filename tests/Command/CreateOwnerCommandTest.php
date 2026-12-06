@@ -44,10 +44,12 @@ final class CreateOwnerCommandTest extends KernelTestCase
     {
         $commandTester = $this->commandTester();
 
-        // Each question is fed invalid answers first: a blank then a malformed email, and a
-        // seven-character (too short) password, all of which must be rejected and re-asked
-        // before the trailing valid answer is accepted.
-        $commandTester->setInputs(['', 'not-an-email', 'owner@pitlane.test', '1234567', 'passw0rd']);
+        // Each question is fed invalid answers first: a blank then a malformed email, a blank,
+        // a whitespace-only then a 51-character (too long) name, and a seven-character (too short)
+        // password, all of which must be rejected and re-asked before the trailing valid answer
+        // is accepted. The last name is exactly 50 characters, the longest allowed.
+        $name = 'Pit'.str_repeat('o', 47);
+        $commandTester->setInputs(['', 'not-an-email', 'owner@pitlane.test', '', '   ', str_repeat('a', 51), $name, '1234567', 'passw0rd']);
 
         $exitCode = $commandTester->execute([]);
 
@@ -58,15 +60,35 @@ final class CreateOwnerCommandTest extends KernelTestCase
         self::assertStringContainsString('This value should not be blank.', $display);
         self::assertStringContainsString('This value is not a valid email address.', $display);
         self::assertStringContainsString('This value is too short.', $display);
+        self::assertStringContainsString('Owner display name', $display);
+        self::assertStringContainsString('This value is too long. It should have 50 characters or less.', $display);
         self::assertStringContainsString('Owner account "owner@pitlane.test" created.', $display);
 
         $userRepository = self::getContainer()->get(UserRepositoryInterface::class);
         $owner = $userRepository->findOneBy(['email' => 'owner@pitlane.test']);
         self::assertInstanceOf(User::class, $owner);
         self::assertSame(UserRole::Owner, $owner->getRole());
+        self::assertSame($name, $owner->getName());
+        self::assertSame('PIT', $owner->getDriverCode());
 
         $hasher = self::getContainer()->get(UserPasswordHasherInterface::class);
         self::assertTrue($hasher->isPasswordValid($owner, 'passw0rd'));
+    }
+
+    public function test_it_stores_the_trimmed_display_name_and_derives_the_driver_code_from_it(): void
+    {
+        $commandTester = $this->commandTester();
+        $commandTester->setInputs(['owner@pitlane.test', '  Max Verstappen ', 'passw0rd']);
+
+        $exitCode = $commandTester->execute([]);
+
+        self::assertSame(0, $exitCode);
+
+        $userRepository = self::getContainer()->get(UserRepositoryInterface::class);
+        $owner = $userRepository->findOneBy(['email' => 'owner@pitlane.test']);
+        self::assertInstanceOf(User::class, $owner);
+        self::assertSame('Max Verstappen', $owner->getName());
+        self::assertSame('MAX', $owner->getDriverCode());
     }
 
     public function test_it_refuses_to_create_a_second_owner(): void

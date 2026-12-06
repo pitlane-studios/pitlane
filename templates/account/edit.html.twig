@@ -20,11 +20,26 @@
             <p class="mt-1 text-sm text-muted">{{ app.user.userIdentifier }}</p>
         </div>
 
+        {{ form_start(profileForm, {attr: {class: 'mb-8 flex flex-col gap-6'}}) }}
+            {{ form_errors(profileForm) }}
+
+            <fieldset class="flex flex-col gap-4 rounded-lg border border-border bg-surface p-5">
+                <legend class="px-1 text-sm font-semibold uppercase tracking-wide text-muted">Profile</legend>
+                {{ ui.field(profileForm.name, 'Name', null) }}
+                {{ ui.field(profileForm.driverCode, 'Driver code', 'Three letters shown next to your name, like on a timing tower.') }}
+                {{ ui.field(profileForm.locale, 'Language', null) }}
+            </fieldset>
+
+            <div class="flex items-center justify-end gap-3">
+                <button type="submit" class="rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white hover:opacity-90">Save profile</button>
+            </div>
+        {{ form_end(profileForm) }}
+
         {{ form_start(form, {attr: {class: 'flex flex-col gap-6'}}) }}
             {{ form_errors(form) }}
 
             <fieldset class="flex flex-col gap-4 rounded-lg border border-border bg-surface p-5">
-                <legend class="px-1 text-sm font-semibold uppercase tracking-wide text-muted">Profile</legend>
+                <legend class="px-1 text-sm font-semibold uppercase tracking-wide text-muted">Email</legend>
                 {{ ui.field(form.email, 'Email', null) }}
             </fieldset>
 

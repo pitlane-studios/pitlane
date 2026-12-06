@@ -48,6 +48,7 @@ final class UserFactory extends PersistentObjectFactory
     {
         return [
             'email' => 'user@pitlane.local',
+            'name' => 'Pitlane User',
             'userRole' => UserRole::Operator,
         ];
     }

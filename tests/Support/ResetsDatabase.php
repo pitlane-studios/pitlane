@@ -26,4 +26,9 @@ trait ResetsDatabase
     {
         $entityManager->getConnection()->executeStatement('TRUNCATE TABLE servers RESTART IDENTITY CASCADE');
     }
+
+    private function truncateInstanceSettings(EntityManagerInterface $entityManager): void
+    {
+        $entityManager->getConnection()->executeStatement('TRUNCATE TABLE instance_settings');
+    }
 }

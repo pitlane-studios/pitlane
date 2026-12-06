@@ -15,10 +15,12 @@ namespace App\Tests\Form;
 
 use App\Dto\UserFormData;
 use App\Enum\UserRole;
+use App\Form\DriverCodeType;
 use App\Form\UserType;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use Symfony\Component\Form\ChoiceList\View\ChoiceView;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Test\TypeTestCase;
 
 #[AllowMockObjectsWithoutExpectations]
@@ -31,6 +33,8 @@ final class UserTypeTest extends TypeTestCase
     {
         return [
             'email' => 'new@pitlane.test',
+            'name' => 'Max Verstappen',
+            'driverCode' => 'MAX',
             'plainPassword' => ['first' => 'password', 'second' => 'password'],
             'role' => UserRole::Operator->value,
         ];
@@ -47,8 +51,53 @@ final class UserTypeTest extends TypeTestCase
         $userFormData = $form->getData();
         self::assertInstanceOf(UserFormData::class, $userFormData);
         self::assertSame('new@pitlane.test', $userFormData->email);
+        self::assertSame('Max Verstappen', $userFormData->name);
+        self::assertSame('MAX', $userFormData->driverCode);
         self::assertSame('password', $userFormData->plainPassword);
         self::assertSame(UserRole::Operator, $userFormData->role);
+    }
+
+    public function test_the_driver_code_is_trimmed_and_uppercased(): void
+    {
+        $submission = $this->validSubmission();
+        $submission['driverCode'] = ' mor ';
+
+        $form = $this->factory->create(UserType::class, null, ['user_id' => null]);
+        $form->submit($submission);
+
+        $userFormData = $form->getData();
+        self::assertInstanceOf(UserFormData::class, $userFormData);
+        self::assertSame('MOR', $userFormData->driverCode);
+    }
+
+    public function test_missing_name_and_driver_code_map_to_empty_strings(): void
+    {
+        $submission = $this->validSubmission();
+        unset($submission['name'], $submission['driverCode']);
+
+        $form = $this->factory->create(UserType::class, null, ['user_id' => null]);
+        $form->submit($submission);
+
+        $userFormData = $form->getData();
+        self::assertInstanceOf(UserFormData::class, $userFormData);
+        self::assertSame('', $userFormData->name);
+        self::assertSame('', $userFormData->driverCode);
+    }
+
+    public function test_the_driver_code_is_an_optional_driver_code_input(): void
+    {
+        $form = $this->factory->create(UserType::class, null, ['user_id' => null]);
+
+        self::assertInstanceOf(DriverCodeType::class, $form->get('driverCode')->getConfig()->getType()->getInnerType());
+        self::assertFalse($form->get('driverCode')->isRequired());
+    }
+
+    public function test_the_name_field_is_a_text_input_that_defaults_to_empty(): void
+    {
+        $form = $this->factory->create(UserType::class, null, ['user_id' => null]);
+
+        self::assertInstanceOf(TextType::class, $form->get('name')->getConfig()->getType()->getInnerType());
+        self::assertSame('', $form->get('name')->getConfig()->getOption('empty_data'));
     }
 
     public function test_the_password_field_exists_on_create(): void

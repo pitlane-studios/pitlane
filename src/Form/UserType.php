@@ -23,6 +23,7 @@ use Symfony\Component\Form\Extension\Core\Type\EmailType;
 use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
+use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -43,6 +44,8 @@ final class UserType extends AbstractType
         // (left blank, the existing password is kept — see UserFormData::validatePassword()).
         $builder
             ->add('email', EmailType::class)
+            ->add('name', TextType::class, ['empty_data' => ''])
+            ->add('driverCode', DriverCodeType::class, ['required' => false])
             ->add('plainPassword', RepeatedType::class, [
                 'type' => PasswordType::class,
                 'required' => false,
