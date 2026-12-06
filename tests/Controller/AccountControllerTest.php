@@ -394,6 +394,72 @@ final class AccountControllerTest extends WebTestCase
         yield 'account form' => ['account', ['email' => 'hijacked@pitlane.test', 'currentPassword' => self::CURRENT_PASSWORD]];
     }
 
+    public function test_a_french_user_sees_the_profile_updated_flash_in_french(): void
+    {
+        $user = $this->persistUser('operator@pitlane.test');
+        $user->setLocale('fr');
+
+        $this->entityManager->flush();
+        $this->kernelBrowser->loginUser($user);
+
+        $this->submitProfileForm(['name' => 'Operator', 'driverCode' => 'OPE', 'locale' => 'fr']);
+
+        self::assertResponseRedirects('/account');
+        $this->kernelBrowser->followRedirect();
+        self::assertSelectorTextContains('body', 'Profil mis à jour.');
+    }
+
+    public function test_a_french_user_sees_the_account_updated_flash_in_french(): void
+    {
+        $user = $this->persistUser('operator@pitlane.test');
+        $user->setLocale('fr');
+
+        $this->entityManager->flush();
+        $this->kernelBrowser->loginUser($user);
+
+        $this->submitAccountForm(['email' => 'renamed@pitlane.test', 'currentPassword' => self::CURRENT_PASSWORD]);
+
+        self::assertResponseRedirects('/account');
+        $this->kernelBrowser->followRedirect();
+        self::assertSelectorTextContains('body', 'Compte mis à jour.');
+    }
+
+    public function test_a_french_user_sees_the_wrong_current_password_error_in_french(): void
+    {
+        $user = $this->persistUser('operator@pitlane.test');
+        $user->setLocale('fr');
+
+        $this->entityManager->flush();
+        $this->kernelBrowser->loginUser($user);
+
+        $this->submitAccountForm(['email' => 'renamed@pitlane.test', 'currentPassword' => 'not-the-right-password']);
+
+        self::assertResponseStatusCodeSame(422);
+        self::assertSelectorTextContains('body', 'Le mot de passe actuel est incorrect.');
+    }
+
+    public function test_the_language_placeholder_names_the_instance_language_in_french_for_a_french_user(): void
+    {
+        $user = $this->persistUser('operator@pitlane.test');
+        $user->setLocale('fr');
+
+        $this->entityManager->flush();
+        $this->kernelBrowser->loginUser($user);
+
+        $crawler = $this->kernelBrowser->request('GET', '/account');
+
+        self::assertSame('Identique à l’instance (English)', trim($crawler->filter('select[name="profile[locale]"] option[value=""]')->text()));
+    }
+
+    public function test_the_language_placeholder_is_in_english_for_an_english_user(): void
+    {
+        $this->kernelBrowser->loginUser($this->persistUser('operator@pitlane.test'));
+
+        $crawler = $this->kernelBrowser->request('GET', '/account');
+
+        self::assertSame('Same as the instance (English)', trim($crawler->filter('select[name="profile[locale]"] option[value=""]')->text()));
+    }
+
     #[Override]
     protected function tearDown(): void
     {

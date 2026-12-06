@@ -34,6 +34,10 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Translation\TranslatableMessage;
+use Symfony\Contracts\Translation\TranslatorInterface;
+
+use function Symfony\Component\Translation\t;
 
 final class ServerController extends AbstractController
 {
@@ -49,6 +53,7 @@ final class ServerController extends AbstractController
         private readonly AcContentServiceInterface $acContentService,
         private readonly DockerServiceInterface $dockerService,
         private readonly PortCheckerServiceInterface $portCheckerService,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -81,12 +86,12 @@ final class ServerController extends AbstractController
             $server = $serverFormData->toServer();
 
             if ($this->portConflictService->hasConflict($server)) {
-                $form->addError(new FormError('One or more of the chosen ports is already used by another server.'));
+                $form->addError(new FormError($this->translator->trans('One or more of the chosen ports is already used by another server.', domain: 'validators')));
             } else {
                 $this->serverRepository->save($server);
                 $this->acConfigService->writeConfig($server);
 
-                $this->addFlash('success', \sprintf('Server "%s" created.', $server->getName()));
+                $this->addFlash('success', t('Server "%name%" created.', ['%name%' => $server->getName()]));
 
                 return $this->redirectToRoute('app_server_show', ['id' => $server->getId()]);
             }
@@ -124,12 +129,12 @@ final class ServerController extends AbstractController
             // The port check excludes this server's own persisted row by id, so keeping its ports is
             // not a false clash.
             if ($this->portConflictService->hasConflict($server)) {
-                $form->addError(new FormError('One or more of the chosen ports is already used by another server.'));
+                $form->addError(new FormError($this->translator->trans('One or more of the chosen ports is already used by another server.', domain: 'validators')));
             } else {
                 $this->serverRepository->save($server);
                 $this->acConfigService->writeConfig($server);
 
-                $this->addFlash('success', \sprintf('Server "%s" updated.', $server->getName()));
+                $this->addFlash('success', t('Server "%name%" updated.', ['%name%' => $server->getName()]));
 
                 return $this->redirectToRoute('app_server_show', ['id' => $server->getId()]);
             }
@@ -196,8 +201,8 @@ final class ServerController extends AbstractController
             $server,
             'start',
             $this->dockerService->startServer(...),
-            \sprintf('Server "%s" started.', $server->getName()),
-            \sprintf('Could not start server "%s".', $server->getName()),
+            t('Server "%name%" started.', ['%name%' => $server->getName()]),
+            t('Could not start server "%name%". %reason%', ['%name%' => $server->getName()]),
         );
     }
 
@@ -210,8 +215,8 @@ final class ServerController extends AbstractController
             $server,
             'stop',
             $this->dockerService->stopServer(...),
-            \sprintf('Server "%s" stopped.', $server->getName()),
-            \sprintf('Could not stop server "%s".', $server->getName()),
+            t('Server "%name%" stopped.', ['%name%' => $server->getName()]),
+            t('Could not stop server "%name%". %reason%', ['%name%' => $server->getName()]),
         );
     }
 
@@ -224,8 +229,8 @@ final class ServerController extends AbstractController
             $server,
             'restart',
             $this->dockerService->restartServer(...),
-            \sprintf('Server "%s" restarted.', $server->getName()),
-            \sprintf('Could not restart server "%s".', $server->getName()),
+            t('Server "%name%" restarted.', ['%name%' => $server->getName()]),
+            t('Could not restart server "%name%". %reason%', ['%name%' => $server->getName()]),
         );
     }
 
@@ -237,7 +242,7 @@ final class ServerController extends AbstractController
         $showRedirectResponse = $this->redirectToRoute('app_server_show', ['id' => $server->getId()]);
 
         if (!$this->isCsrfTokenValid('server_delete', $request->getPayload()->getString('_csrf_token'))) {
-            $this->addFlash('error', 'Invalid CSRF token, please retry.');
+            $this->addFlash('error', t('Invalid CSRF token, please retry.'));
 
             return $showRedirectResponse;
         }
@@ -250,12 +255,12 @@ final class ServerController extends AbstractController
             // A Docker daemon hiccup, a missing container slug, or a filesystem failure leaves the
             // server row and its config in place: report it and keep the user on the detail page,
             // never surfaced as a 500.
-            $this->addFlash('error', \sprintf('Could not delete server "%s". %s', $name, $exception->getMessage()));
+            $this->addFlash('error', t('Could not delete server "%name%". %reason%', ['%name%' => $name, '%reason%' => $exception->getMessage()]));
 
             return $showRedirectResponse;
         }
 
-        $this->addFlash('success', \sprintf('Server "%s" deleted.', $name));
+        $this->addFlash('success', t('Server "%name%" deleted.', ['%name%' => $name]));
 
         return $this->redirectToRoute('app_dashboard_index');
     }
@@ -272,13 +277,13 @@ final class ServerController extends AbstractController
         Server $server,
         string $action,
         callable $operation,
-        string $successMessage,
-        string $errorMessage,
+        TranslatableMessage $successMessage,
+        TranslatableMessage $errorMessage,
     ): RedirectResponse {
         $redirectResponse = $this->redirectToRoute('app_server_show', ['id' => $server->getId()]);
 
         if (!$this->isCsrfTokenValid(\sprintf('server_%s', $action), $request->getPayload()->getString('_csrf_token'))) {
-            $this->addFlash('error', 'Invalid CSRF token, please retry.');
+            $this->addFlash('error', t('Invalid CSRF token, please retry.'));
 
             return $redirectResponse;
         }
@@ -290,7 +295,10 @@ final class ServerController extends AbstractController
             // A Docker daemon hiccup or a server with no container yet is an operational failure, not a
             // bug: report it — with the underlying reason so it can be diagnosed — as a flash and keep
             // the user on the detail page.
-            $this->addFlash('error', \sprintf('%s %s', $errorMessage, $exception->getMessage()));
+            $this->addFlash('error', new TranslatableMessage(
+                $errorMessage->getMessage(),
+                [...$errorMessage->getParameters(), '%reason%' => $exception->getMessage()],
+            ));
         }
 
         return $redirectResponse;

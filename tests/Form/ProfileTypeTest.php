@@ -26,6 +26,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\Forms;
 use Symfony\Component\Form\PreloadedExtension;
 use Symfony\Component\Form\Test\TypeTestCase;
+use Symfony\Component\Translation\TranslatableMessage;
 
 #[AllowMockObjectsWithoutExpectations]
 final class ProfileTypeTest extends TypeTestCase
@@ -92,6 +93,7 @@ final class ProfileTypeTest extends TypeTestCase
         $formView = $this->factory->create(ProfileType::class)->createView();
 
         self::assertSame([['English', 'en']], $this->choicePairs($formView['locale']->vars['choices']));
+        self::assertFalse($formView['locale']->vars['choice_translation_domain']);
     }
 
     public function test_every_enabled_locale_is_offered_in_its_own_language(): void
@@ -106,10 +108,29 @@ final class ProfileTypeTest extends TypeTestCase
 
     public function test_the_locale_is_optional_with_an_instance_default_placeholder(): void
     {
-        $formView = $this->factory->create(ProfileType::class)->createView();
+        $formFactory = Forms::createFormFactoryBuilder()
+            ->addExtension(new PreloadedExtension([new ProfileType(['en', 'fr'], $this->instanceSettingsProvider('fr'))], []))
+            ->getFormFactory();
+        $formView = $formFactory->create(ProfileType::class)->createView();
 
         self::assertFalse($formView['locale']->vars['required']);
-        self::assertSame('Same as the instance (français)', $formView['locale']->vars['placeholder']);
+
+        $placeholder = $formView['locale']->vars['placeholder'];
+        self::assertInstanceOf(TranslatableMessage::class, $placeholder);
+        self::assertSame('Same as the instance (%language%)', $placeholder->getMessage());
+        self::assertSame(['%language%' => 'français'], $placeholder->getParameters());
+    }
+
+    public function test_the_placeholder_names_the_fallback_language_when_the_instance_default_is_not_enabled(): void
+    {
+        $formFactory = Forms::createFormFactoryBuilder()
+            ->addExtension(new PreloadedExtension([new ProfileType(['en', 'fr'], $this->instanceSettingsProvider('de'))], []))
+            ->getFormFactory();
+        $formView = $formFactory->create(ProfileType::class)->createView();
+
+        $placeholder = $formView['locale']->vars['placeholder'];
+        self::assertInstanceOf(TranslatableMessage::class, $placeholder);
+        self::assertSame(['%language%' => 'English'], $placeholder->getParameters());
     }
 
     /**

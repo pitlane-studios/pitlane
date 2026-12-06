@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace App\Form;
 
 use App\Dto\ProfileFormData;
+use App\EventListener\LocaleListener;
 use App\Service\InstanceSettingsProviderInterface;
 use Override;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -23,6 +24,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Intl\Languages;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Translation\TranslatableMessage;
 
 /**
  * The /account profile: display name, driver code and interface language, saved without the
@@ -45,7 +47,12 @@ final class ProfileType extends AbstractType
     #[Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        // The language a user without a preference really gets: the instance default while it is
+        // enabled, else the fallback (as LocaleListener resolves it).
         $instanceLocale = $this->instanceSettingsProvider->get()->getDefaultLocale();
+        if (!\in_array($instanceLocale, $this->enabledLocales, true)) {
+            $instanceLocale = LocaleListener::FALLBACK_LOCALE;
+        }
 
         // Field labels live in the Twig template. Languages are named in their own language, and
         // the empty choice names the instance language a user without a preference gets.
@@ -57,8 +64,12 @@ final class ProfileType extends AbstractType
                     array_map(static fn (string $locale): string => Languages::getName($locale, $locale), $this->enabledLocales),
                     $this->enabledLocales,
                 ),
+                // Each language is named in itself, never translated.
+                'choice_translation_domain' => false,
                 'required' => false,
-                'placeholder' => \sprintf('Same as the instance (%s)', Languages::getName($instanceLocale, $instanceLocale)),
+                'placeholder' => new TranslatableMessage('Same as the instance (%language%)', [
+                    '%language%' => Languages::getName($instanceLocale, $instanceLocale),
+                ]),
             ]);
     }
 

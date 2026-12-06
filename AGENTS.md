@@ -15,6 +15,7 @@ Dependency versions are whatever `composer.json` declares — read it there rath
 - **PHP** `>=8.4`, **Symfony 8**
 - **PostgreSQL 16** with **Doctrine ORM**
 - **Twig** views plus Symfony UX (Turbo, Stimulus) and AssetMapper for assets
+- **Symfony Translation**: English source strings with a French catalogue; every new or rebuilt screen goes through the translator (`.claude/rules/translations.md`)
 - **Symfony Security** for authentication (form login, remember me)
 - Server orchestration over the **Docker Engine API** via the mounted socket
 - **Castor** as the task runner (`castor.php`)
@@ -29,8 +30,8 @@ Task automation goes through Castor:
 - `castor tailwind` — watch and rebuild the Tailwind CSS during development
 - `castor fixtures` — reset the database and load dev fixtures (see `.claude/rules/fixtures.md`); `castor fixtures:append` loads without resetting
 - `castor content:seed` — fill `AC_CONTENT_DIR` with non-copyright placeholder AC content (cars, tracks, weather) for local dev
-- `castor lint` — run CS Fixer, Rector and PHPStan (max) in check mode
-- `castor lint:fix` — same, auto-fixing CS Fixer and Rector (PHPStan stays read-only)
+- `castor lint` — run every gate in check mode: markdownlint on `docs/`, `composer normalize`, `doctrine:schema:validate`, the missing French translation check, CS Fixer, Rector, PHPStan (max), then PHPUnit with the coverage gate and Infection
+- `castor lint:fix` — same, auto-fixing `composer normalize`, CS Fixer and Rector (PHPStan stays read-only)
 - `castor phpstan` / `castor cs` / `castor rector` — run one tool on its own (each has a `:fix` variant where fixing applies)
 - `castor phpunit` — full test run with the 100% coverage gate; `castor phpunit:no-coverage` skips the gate
 - `castor infection` — mutation testing; `castor infection:diff` limits it to lines changed against `main`
@@ -65,7 +66,7 @@ Follow [Conventional Commits](https://www.conventionalcommits.org/): `<type>(sco
 
 Merging requires both jobs green:
 
-- **Lint** — CS Fixer, Rector, PHPStan at max, and `doctrine:schema:validate`.
+- **Lint** — CS Fixer, Rector, PHPStan at max, `doctrine:schema:validate`, and no missing French translation (`debug:translation fr --only-missing`, see `.claude/rules/translations.md`).
 - **Tests** — PHPUnit with 100% line coverage and Infection at 100% MSI.
 
 ## How to Work Here
