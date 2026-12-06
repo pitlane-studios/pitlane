@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use Symfony\Component\PropertyAccess\PropertyAccess;
 use Symfony\Component\Validator\ConstraintValidatorFactory;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 use Symfony\Component\Validator\Validation;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
@@ -154,6 +155,18 @@ final class UserFormDataTest extends TestCase
         $userFormData->driverCode = '';
 
         self::assertSame(['driverCode: Please enter a driver code.'], $this->violations($userFormData));
+    }
+
+    /**
+     * The validator invokes the callback through reflection, which ignores visibility, so only a
+     * direct call proves the method stays public.
+     */
+    public function test_the_driver_code_callback_can_be_called_directly(): void
+    {
+        $executionContext = $this->createMock(ExecutionContextInterface::class);
+        $executionContext->expects(self::never())->method('buildViolation');
+
+        $this->createFormData()->validateDriverCode($executionContext);
     }
 
     #[DataProvider('provideMalformedCodes')]
