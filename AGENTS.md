@@ -36,6 +36,9 @@ Task automation goes through Castor:
 - `castor infection` — mutation testing; `castor infection:diff` limits it to lines changed against `main`
 - Pass extra arguments to PHPUnit or Infection after `--`, e.g. `castor phpunit -- --filter SomeTest`; a filtered `phpunit` run drops the coverage gate, since a partial run can't reach 100%
 - To run only the tests for files touched in a change, pass their paths directly: `castor phpunit -- path`
+- `bin/console ux:icons:import material-symbols:<name>-outline-sharp` —
+  add a design icon to `assets/icons/`, then alias it; see
+  `config/packages/ux_icons.yaml`
 - `bin/console <cmd>` — Symfony console
 
 ## Layout
