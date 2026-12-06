@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+
+{#
+ # Frame for the pages outside the app shell (sign in; later setup, invitation, password reset,
+ # public status and standalone error pages): no app bar, one centered card, edge to edge on a phone.
+ #}
+{% block frame %}
+    <main id="content" tabindex="-1" class="flex min-h-screen items-start justify-center desktop:items-center desktop:px-4 desktop:py-12">
+        <div class="w-full px-4 pt-6 pb-12 desktop:max-w-[calc(var(--spacing-col-track)*2.75)] desktop:border desktop:border-surface desktop:p-12">
+            <twig:FlashZone/>
+            {% block body %}{% endblock %}
+        </div>
+    </main>
+{% endblock %}

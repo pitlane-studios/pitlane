@@ -51,6 +51,26 @@ final class DockerServiceTest extends TestCase
         self::assertSame(self::SOCKET, $mockResponse->getRequestOptions()['bindto']);
     }
 
+    public function test_is_reachable_pings_the_daemon_and_is_true_on_success(): void
+    {
+        $mockResponse = new MockResponse('OK', ['http_code' => 200]);
+
+        self::assertTrue($this->makeService($mockResponse)->isReachable());
+        self::assertSame('GET', $mockResponse->getRequestMethod());
+        self::assertSame('http://docker/_ping', $mockResponse->getRequestUrl());
+        self::assertSame(self::SOCKET, $mockResponse->getRequestOptions()['bindto']);
+    }
+
+    public function test_is_reachable_is_false_on_a_docker_error(): void
+    {
+        self::assertFalse($this->makeService(new MockResponse('boom', ['http_code' => 500]))->isReachable());
+    }
+
+    public function test_is_reachable_is_false_on_a_transport_failure(): void
+    {
+        self::assertFalse($this->makeService(new MockResponse('', ['error' => 'Connection refused']))->isReachable());
+    }
+
     public function test_a_transport_failure_is_wrapped_in_a_runtime_exception(): void
     {
         $dockerService = $this->makeService(new MockResponse('', ['error' => 'Connection refused']));

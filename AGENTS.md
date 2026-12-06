@@ -52,9 +52,10 @@ Task automation goes through Castor:
 - `src/Repository/` — Doctrine repositories, behind interfaces
 - `src/Security/` — authenticators, voters, hashers
 - `src/Story/` — Foundry stories composing the dev fixtures
-- `templates/` — Twig views, laid out to follow the controllers
+- `src/Twig/Components/` — `#[AsTwigComponent]` classes for the Twig components that need logic (navigation, banners)
+- `templates/` — Twig views, laid out to follow the controllers; `base.html.twig` is the app shell, `layout/minimal.html.twig` the frame for pages without it, `components/` the Twig components (anonymous when they hold no logic)
 - `migrations/` — Doctrine migrations
-- `tests/` — PHPUnit tests, one-to-one with `src/`
+- `tests/` — PHPUnit tests, one-to-one with `src/`, plus guard folders (`tests/Icons/`, `tests/Layout/`) for config and templates
 - `ac-server/` — Dockerfile for the managed game-server image, plus `stub/` (placeholder `acServer`)
 - `docs/design/` — product brief, Timing Tower design system, UX flows, wireframes and per-page migration notes; read the matching section before building or changing a screen
 

@@ -1,0 +1,33 @@
+{#
+ # User menu (DESIGN.md › Menus and dialogs): the trigger shows the driver code and name (the code
+ # only on a phone); the menu opens on the account's identity above a rule. While impersonating,
+ # its last entry exits the impersonation instead of signing out.
+ #}
+{% set user = app.user %}
+{% set role_labels = {owner: 'Owner'|trans, admin: 'Admin'|trans, operator: 'Operator'|trans} %}
+{% set item_class = 'flex w-full cursor-pointer items-center gap-2 border-0 bg-transparent px-4 py-3 text-left font-condensed text-label text-brand uppercase hover:bg-brand hover:text-bg hover:no-underline' %}
+<div data-controller="motion--menu" class="relative flex items-center max-desktop:ml-auto">
+    <button type="button" data-motion--menu-target="button" data-action="motion--menu#toggle" aria-expanded="false" aria-controls="user-menu" class="inline-flex cursor-pointer items-center gap-2 border-0 bg-transparent font-condensed text-label text-brand uppercase">
+        <twig:DriverCode code="{{ user.driverCode }}"/>
+        <span class="max-w-48 truncate max-desktop:sr-only">{{ user.name ?: user.userIdentifier }}</span>
+        {{ ux_icon('expand', {class: 'i size-4.5'}) }}
+    </button>
+    <div id="user-menu" data-motion--menu-target="menu" hidden class="menu absolute top-[calc(100%+8px)] right-0 z-20 flex min-w-[calc(var(--spacing-col-track)+48px)] flex-col border border-surface bg-bg">
+        <p class="border-b border-surface px-4 py-3 text-body-small">
+            <span class="block text-fg">{{ user.name }}</span>
+            <span class="block break-all">{{ user.userIdentifier }} · {{ role_labels[user.role.value] }}</span>
+        </p>
+        <div class="flex flex-col divide-y divide-surface">
+            <a href="{{ path('app_account_edit') }}" class="{{ item_class }}">{{ 'My account'|trans }}</a>
+            <a href="{{ path('app_account_edit', {_fragment: 'language'}) }}" class="{{ item_class }}">{{ ux_icon('language', {class: 'i size-4.5'}) }}{{ 'Language'|trans }}</a>
+            {% if is_granted('IS_IMPERSONATOR') %}
+                <a href="{{ path('app_dashboard_index', {_switch_user: '_exit'}) }}" class="{{ item_class }}">{{ ux_icon('logout', {class: 'i size-4.5'}) }}{{ 'Exit impersonation'|trans }}</a>
+            {% else %}
+                <form method="post" action="{{ path('app_logout') }}">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                    <button type="submit" class="{{ item_class }}">{{ ux_icon('logout', {class: 'i size-4.5'}) }}{{ 'Sign out'|trans }}</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</div>

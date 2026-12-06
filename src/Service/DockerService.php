@@ -58,6 +58,18 @@ final readonly class DockerService implements DockerServiceInterface
     ) {
     }
 
+    #[Override]
+    public function isReachable(): bool
+    {
+        try {
+            $this->request('GET', '/_ping');
+        } catch (RuntimeException) {
+            return false;
+        }
+
+        return true;
+    }
+
     /**
      * @throws MissingContainerSlugException
      * @throws RuntimeException

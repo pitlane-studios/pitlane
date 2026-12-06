@@ -1,0 +1,11 @@
+{# The session's flash messages, which survive a redirect; each message may be a TranslatableMessage. #}
+{% set flashes = app.flashes %}
+{% if flashes %}
+    <div class="flash-zone">
+        {% for type, messages in flashes %}
+            {% for message in messages %}
+                <twig:Flash :type="type" :message="message"/>
+            {% endfor %}
+        {% endfor %}
+    </div>
+{% endif %}

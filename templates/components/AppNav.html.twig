@@ -1,0 +1,23 @@
+{#
+ # Page links, defined in App\Twig\Components\AppNav. From 900px they sit in the bar; below, a
+ # burger (motion--menu) opens them as a full-width list on rules, the current page marked by a
+ # 2px Daytona Blue bar on the left.
+ #}
+{% set links = this.links %}
+<nav aria-label="{{ 'Main navigation'|trans }}" class="hidden flex-1 items-stretch gap-6 self-stretch desktop:flex">
+    {% for link in links %}
+        <a href="{{ path(link.route) }}"{% if link.current %} aria-current="page"{% endif %} class="inline-flex items-center border-y-2 border-transparent font-condensed text-label uppercase hover:border-b-brand hover:no-underline aria-[current=page]:border-b-brand aria-[current=page]:text-fg">{{ link.label|trans }}</a>
+    {% endfor %}
+</nav>
+<div data-controller="motion--menu" class="order-last desktop:hidden">
+    <button type="button" data-motion--menu-target="button" data-action="motion--menu#toggle" aria-expanded="false" aria-controls="app-nav-burger" class="group inline-flex size-10 cursor-pointer items-center justify-center border-0 bg-transparent text-brand">
+        {{ ux_icon('menu', {class: 'i size-6 group-aria-expanded:hidden'}) }}
+        {{ ux_icon('close', {class: 'i hidden size-6 group-aria-expanded:block'}) }}
+        <span class="sr-only">{{ 'Menu'|trans }}</span>
+    </button>
+    <nav id="app-nav-burger" aria-label="{{ 'Main navigation'|trans }}" data-motion--menu-target="menu" hidden class="nav absolute inset-x-0 top-full z-20 flex flex-col border-b border-surface bg-bg">
+        {% for link in links %}
+            <a href="{{ path(link.route) }}"{% if link.current %} aria-current="page"{% endif %} class="border-t border-l-2 border-surface border-l-transparent px-4 py-3 font-condensed text-label uppercase hover:no-underline aria-[current=page]:border-l-brand aria-[current=page]:text-fg">{{ link.label|trans }}</a>
+        {% endfor %}
+    </nav>
+</div>
