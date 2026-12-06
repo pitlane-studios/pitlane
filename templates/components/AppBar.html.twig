@@ -1,0 +1,11 @@
+{#
+ # App bar (DESIGN.md › Navigation): 56px on a 1px rule, logo, page links (AppNav), user menu.
+ # On a phone the links fold into the burger and the bar keeps the logo and the driver code.
+ #}
+<header class="app-bar relative z-25 flex h-row-height items-center gap-3 border-b border-surface px-4 desktop:gap-6 desktop:px-6">
+    <a href="{{ path('app_dashboard_index') }}" aria-label="{{ 'Pitlane, home'|trans }}" class="inline-flex items-center gap-2 font-condensed text-title text-fg uppercase hover:no-underline">
+        {{ ux_icon('flag', {class: 'i size-6'}) }}Pitlane
+    </a>
+    <twig:AppNav/>
+    <twig:UserMenu/>
+</header>

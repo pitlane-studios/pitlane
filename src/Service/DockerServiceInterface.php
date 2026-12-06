@@ -20,6 +20,12 @@ use RuntimeException;
 interface DockerServiceInterface
 {
     /**
+     * Whether the Docker daemon answers its `/_ping` endpoint. Never throws: a transport failure or a
+     * non-success answer both read as unreachable.
+     */
+    public function isReachable(): bool;
+
+    /**
      * Current container state, one of `running`, `stopped`, `not created`, `error` or `unknown`.
      * `not created` means the server's config exists but no container has been built yet.
      *

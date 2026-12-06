@@ -1,52 +1,47 @@
-{% extends 'base.html.twig' %}
+{% extends 'layout/minimal.html.twig' %}
 
 {% block title %}{{ 'Sign in'|trans }} — Pitlane{% endblock %}
 
 {% block body %}
-    <div class="flex min-h-[80vh] items-center justify-center">
-        <div class="w-full max-w-sm rounded-lg border border-border bg-surface p-8">
-            <h1 class="mb-6 flex items-center justify-center gap-2 text-xl font-semibold text-fg">
-                <span aria-hidden="true" class="inline-block h-2.5 w-2.5 rounded-full bg-brand"></span>
-                Pitlane
-            </h1>
+    <div class="flex flex-col gap-6">
+        <p class="inline-flex items-center gap-2 font-condensed text-title text-fg uppercase">
+            {{ ux_icon('flag', {class: 'i size-6'}) }}Pitlane
+        </p>
 
-            {% if error %}
-                <div role="alert" class="mb-4 rounded-md border border-[#e10600]/40 bg-[#e10600]/15 px-4 py-3 text-sm text-[#ff8a85]">
-                    {{ error.messageKey|trans(error.messageData, 'security') }}
-                </div>
-            {% endif %}
+        <h1 class="font-condensed text-headline uppercase">{{ 'Sign in'|trans }}</h1>
 
-            <form method="post" class="flex flex-col gap-4">
-                <div>
-                    <label for="inputEmail" class="mb-1.5 block text-sm text-muted">{{ 'Email'|trans }}</label>
-                    <input type="email" value="{{ last_username }}" name="_username" id="inputEmail" autocomplete="email" required autofocus
-                           class="w-full rounded-md border border-border-strong bg-bg px-3 py-2 text-sm text-fg placeholder-muted/60">
-                </div>
+        {% if error %}
+            <div role="alert" class="flash flash--error">
+                <p>{{ error.messageKey|trans(error.messageData, 'security') }}</p>
+            </div>
+        {% endif %}
 
-                <div>
-                    <label for="inputPassword" class="mb-1.5 block text-sm text-muted">{{ 'Password'|trans }}</label>
-                    <input type="password" name="_password" id="inputPassword" autocomplete="current-password" required
-                           class="w-full rounded-md border border-border-strong bg-bg px-3 py-2 text-sm text-fg placeholder-muted/60">
-                </div>
+        <form method="post" class="flex flex-col gap-6">
+            <div class="field">
+                <label for="inputEmail">{{ 'Email'|trans }}</label>
+                <input type="email" value="{{ last_username }}" name="_username" id="inputEmail" autocomplete="email" required autofocus class="input h-12 w-full">
+            </div>
 
-                <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
+            <div class="field">
+                <label for="inputPassword">{{ 'Password'|trans }}</label>
+                <input type="password" name="_password" id="inputPassword" autocomplete="current-password" required class="input h-12 w-full">
+            </div>
 
-                <button type="submit"
-                        class="w-full rounded-md bg-brand px-4 py-2.5 text-sm font-semibold text-fg hover:bg-brand-hover">
-                    {{ 'Sign in'|trans }}
-                </button>
-            </form>
+            <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}">
 
-            {# Each language is named in itself, so a visitor finds theirs whatever the page shows. #}
-            <nav aria-label="{{ 'Language'|trans }}" class="mt-6 flex justify-center gap-4 text-sm">
-                {% for locale in app.enabled_locales %}
-                    {% if locale == app.request.locale %}
-                        <span aria-current="true" lang="{{ locale }}" class="text-fg">{{ locale|language_name(locale) }}</span>
-                    {% else %}
-                        <a href="{{ path('app_login', {lang: locale}) }}" hreflang="{{ locale }}" lang="{{ locale }}" class="text-muted hover:text-fg">{{ locale|language_name(locale) }}</a>
-                    {% endif %}
-                {% endfor %}
-            </nav>
-        </div>
+            <button type="submit" class="btn btn--primary h-12 w-full">{{ 'Sign in'|trans }}</button>
+        </form>
+
+        {# Each language is named in itself, so a visitor finds theirs whatever the page shows. #}
+        <nav aria-label="{{ 'Language'|trans }}" class="flex flex-wrap items-center gap-4 border-t border-surface pt-6">
+            {{ ux_icon('language', {class: 'i size-4.5'}) }}
+            {% for locale in app.enabled_locales %}
+                {% if locale == app.request.locale %}
+                    <span aria-current="true" lang="{{ locale }}" class="text-fg">{{ locale|language_name(locale) }}</span>
+                {% else %}
+                    <a href="{{ path('app_login', {lang: locale}) }}" hreflang="{{ locale }}" lang="{{ locale }}" class="inline-flex min-h-6 items-center">{{ locale|language_name(locale) }}</a>
+                {% endif %}
+            {% endfor %}
+        </nav>
     </div>
 {% endblock %}

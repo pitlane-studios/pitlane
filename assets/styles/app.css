@@ -572,7 +572,7 @@
         }
 
         /* Burger menu (phone): the panel wipes down. */
-        .nav.is-open {
+        .nav:not([hidden]) {
             @variant max-desktop {
                 animation: pl-wipe-down var(--dur-state) var(--ease-out);
             }
