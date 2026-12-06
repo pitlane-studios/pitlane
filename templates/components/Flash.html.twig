@@ -1,0 +1,14 @@
+{#
+ # Flash message (DESIGN.md › Feedback): success, warning or error, an optional status square
+ # (`square`: running, error, unknown, ...) before the text, and a close button (flash controller).
+ # An error takes a Red Flag outline and is announced as an alert; the others as a status.
+ #}
+{% props type = 'success', message, square = null %}
+{% set is_error = type == 'error' %}
+<div class="flash{{ is_error ? ' flash--error' }}" role="{{ is_error ? 'alert' : 'status' }}" data-controller="flash">
+    {% if square %}<i class="sq {{ square }}" aria-hidden="true"></i>{% endif %}
+    <p>{{ message|trans }}</p>
+    <button type="button" class="close" data-action="flash#close">
+        {{ ux_icon('close') }}<span class="sr-only">{{ 'Close'|trans }}</span>
+    </button>
+</div>

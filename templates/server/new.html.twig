@@ -1,5 +1,8 @@
 {% extends 'base.html.twig' %}
 
+{# Depends on Docker: the Docker banner says server actions are disabled. #}
+{% set depends_on_docker = true %}
+
 {% block title %}New server · Pitlane{% endblock %}
 
 {% block body %}

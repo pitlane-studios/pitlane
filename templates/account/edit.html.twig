@@ -31,7 +31,8 @@
                 <legend class="px-1 text-sm font-semibold uppercase tracking-wide text-muted">{{ 'Profile'|trans }}</legend>
                 {{ ui.field(profileForm.name, 'Name'|trans, null) }}
                 {{ ui.field(profileForm.driverCode, 'Driver code'|trans, 'Three letters shown next to your name, like on a timing tower.'|trans) }}
-                {{ ui.field(profileForm.locale, 'Language'|trans, null) }}
+                {# Target of the user menu's Language entry (/account#language). #}
+                <div id="language">{{ ui.field(profileForm.locale, 'Language'|trans, null) }}</div>
             </fieldset>
 
             <div class="flex items-center justify-end gap-3">

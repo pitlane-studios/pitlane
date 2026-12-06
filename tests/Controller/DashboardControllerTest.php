@@ -107,6 +107,27 @@ final class DashboardControllerTest extends WebTestCase
         self::assertSelectorTextContains('body', 'No servers yet');
     }
 
+    public function test_a_user_who_may_create_servers_gets_the_new_server_button(): void
+    {
+        $this->stubBulkStatus([]);
+        $this->kernelBrowser->loginUser($this->persistUser('admin@pitlane.test', UserRole::Admin));
+
+        $crawler = $this->kernelBrowser->request('GET', '/');
+
+        self::assertSame('New server', trim($crawler->filter('main a[href="/server/new"]')->text()));
+    }
+
+    public function test_an_operator_gets_no_new_server_button(): void
+    {
+        $this->stubBulkStatus([]);
+        $this->kernelBrowser->loginUser($this->persistUser('operator@pitlane.test', UserRole::Operator));
+
+        $crawler = $this->kernelBrowser->request('GET', '/');
+
+        self::assertResponseIsSuccessful();
+        self::assertCount(0, $crawler->filter('a[href="/server/new"]'));
+    }
+
     public function test_a_docker_failure_degrades_every_server_to_an_unknown_status(): void
     {
         $this->persistServer('Monza Trophy', portOffset: 1);

@@ -1,0 +1,24 @@
+{#
+ # Docker unreachable (migration notes § 1.5): statuses are unknown. The full variant, on pages that
+ # depend on Docker, adds that server actions are disabled. The owner is told to check the host;
+ # everyone else to tell the owner. Renders nothing while Docker answers.
+ #}
+{% if not this.reachable %}
+    <section aria-label="{{ 'Docker status'|trans }}" class="flex min-h-banner-height flex-wrap items-center gap-x-3 gap-y-1 border-b border-surface px-4 py-2 desktop:px-6">
+        <i class="sq unknown" aria-hidden="true"></i>
+        <p class="min-w-0 flex-1">
+            {% if full %}
+                {{ 'Docker is not responding. Server statuses are unknown and server actions are disabled until it is back.'|trans }}
+            {% else %}
+                {{ 'Docker is not responding.'|trans }}
+            {% endif %}
+        </p>
+        <p class="text-body-small max-desktop:basis-full">
+            {% if is_granted(constant('App\\Security\\Voter\\InstanceSettingsVoter::EDIT')) %}
+                {{ 'Check that Docker is running on the host.'|trans }}
+            {% else %}
+                {{ 'Tell the owner of this Pitlane instance.'|trans }}
+            {% endif %}
+        </p>
+    </section>
+{% endif %}

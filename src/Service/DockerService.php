@@ -28,6 +28,9 @@ final readonly class DockerService implements DockerServiceInterface
 {
     private const string BASE_URI = 'http://docker';
 
+    /** Seconds the reachability ping waits for the daemon before calling it unreachable. */
+    private const float PING_TIMEOUT = 2.0;
+
     private const string IMAGE = 'ac-server:latest';
 
     private const string STATUS_RUNNING = 'running';
@@ -56,6 +59,20 @@ final readonly class DockerService implements DockerServiceInterface
         #[Autowire('%env(AC_CONTENT_HOST_DIR)%')]
         private string $acContentHostDir,
     ) {
+    }
+
+    #[Override]
+    public function isReachable(): bool
+    {
+        // Runs on every signed-in page: a daemon that accepts the connection but never answers must not
+        // stall the render, so the ping gives up after PING_TIMEOUT seconds.
+        try {
+            $this->request('GET', '/_ping', options: ['timeout' => self::PING_TIMEOUT, 'max_duration' => self::PING_TIMEOUT]);
+        } catch (RuntimeException) {
+            return false;
+        }
+
+        return true;
     }
 
     /**
@@ -172,17 +189,18 @@ final readonly class DockerService implements DockerServiceInterface
     /**
      * @param array<string, mixed>|null $body              JSON request payload, when the endpoint takes one
      * @param int|null                  $allowedStatusCode a single non-success code to accept instead of throwing (e.g. 404, 304)
+     * @param array<string, mixed>      $options           extra HttpClient options (timeouts)
      *
      * @throws RuntimeException on any Docker API response of 300 or above other than $allowedStatusCode
      */
-    private function request(string $method, string $path, ?array $body = null, ?int $allowedStatusCode = null): ResponseInterface
+    private function request(string $method, string $path, ?array $body = null, ?int $allowedStatusCode = null, array $options = []): ResponseInterface
     {
         // The daemon speaks HTTP over the mounted Unix socket. HttpClient's 'bindto' option maps an
         // existing socket-file path to CURLOPT_UNIX_SOCKET_PATH; setting that curl option directly via
         // 'extra.curl' is rejected by CurlHttpClient.
         // No 'throw' option: HTTP error codes are inspected directly (getStatusCode() only throws on
         // transport failure, and the body is read with throw=false), so we wrap transport errors ourselves.
-        $options = ['bindto' => $this->dockerSocket];
+        $options['bindto'] = $this->dockerSocket;
         if (null !== $body) {
             $options['json'] = $body;
         }
