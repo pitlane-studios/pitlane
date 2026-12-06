@@ -18,8 +18,10 @@ use App\Enum\UserRole;
 use App\Tests\Support\ResetsDatabase;
 use Doctrine\ORM\EntityManagerInterface;
 use Override;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\DomCrawler\Crawler;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 final class AccountControllerTest extends WebTestCase
@@ -27,6 +29,8 @@ final class AccountControllerTest extends WebTestCase
     use ResetsDatabase;
 
     private const string CURRENT_PASSWORD = 'current-password';
+
+    private const string READ_ONLY_NOTE = 'This account is read-only while you impersonate it';
 
     private EntityManagerInterface $entityManager;
 
@@ -338,6 +342,58 @@ final class AccountControllerTest extends WebTestCase
         self::assertSame('OPE', $updated->getDriverCode());
     }
 
+    public function test_without_impersonation_the_account_page_has_no_read_only_note(): void
+    {
+        $this->kernelBrowser->loginUser($this->persistUser('operator@pitlane.test'));
+
+        $this->kernelBrowser->request('GET', '/account');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextNotContains('body', self::READ_ONLY_NOTE);
+    }
+
+    public function test_while_impersonating_the_account_page_is_read_only(): void
+    {
+        $this->persistUser('operator@pitlane.test');
+
+        $crawler = $this->impersonate('operator@pitlane.test');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('body', self::READ_ONLY_NOTE);
+        self::assertSame('disabled', $crawler->filter('input[name="profile[name]"]')->attr('disabled'));
+        self::assertSame('disabled', $crawler->filter('input[name="account[email]"]')->attr('disabled'));
+        self::assertCount(2, $crawler->filter('button[type="submit"][disabled]'));
+    }
+
+    /**
+     * @param array<string, string> $payload
+     */
+    #[DataProvider('impersonatedPosts')]
+    public function test_while_impersonating_saving_the_account_is_refused(string $formName, array $payload): void
+    {
+        $operator = $this->persistUser('operator@pitlane.test');
+        $id = (int) $operator->getId();
+        $this->impersonate('operator@pitlane.test');
+
+        $this->kernelBrowser->request('POST', '/account', [$formName => $payload]);
+
+        self::assertResponseStatusCodeSame(403);
+        $this->entityManager->clear();
+        $unchanged = $this->entityManager->getRepository(User::class)->find($id);
+        self::assertInstanceOf(User::class, $unchanged);
+        self::assertSame('operator', $unchanged->getName());
+        self::assertSame('operator@pitlane.test', $unchanged->getEmail());
+    }
+
+    /**
+     * @return iterable<string, array{string, array<string, string>}>
+     */
+    public static function impersonatedPosts(): iterable
+    {
+        yield 'profile form' => ['profile', ['name' => 'Hijacked', 'driverCode' => 'HIJ', 'locale' => 'en']];
+        yield 'account form' => ['account', ['email' => 'hijacked@pitlane.test', 'currentPassword' => self::CURRENT_PASSWORD]];
+    }
+
     #[Override]
     protected function tearDown(): void
     {
@@ -354,6 +410,17 @@ final class AccountControllerTest extends WebTestCase
         $this->entityManager->flush();
 
         return $user;
+    }
+
+    /**
+     * Signs in as a fresh owner, then switches to the given user.
+     */
+    private function impersonate(string $email): Crawler
+    {
+        $this->kernelBrowser->loginUser($this->persistUser('owner@pitlane.test', UserRole::Owner));
+        $this->kernelBrowser->request('GET', \sprintf('/account?_switch_user=%s', rawurlencode($email)));
+
+        return $this->kernelBrowser->followRedirect();
     }
 
     /**

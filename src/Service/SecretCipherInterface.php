@@ -14,13 +14,14 @@ declare(strict_types=1);
 namespace App\Service;
 
 use App\Exception\UndecryptableSecretException;
+use SensitiveParameter;
 
 /**
  * Encrypts secrets stored at rest (the SMTP password) with a key derived from APP_SECRET.
  */
 interface SecretCipherInterface
 {
-    public function encrypt(string $plaintext): string;
+    public function encrypt(#[SensitiveParameter] string $plaintext): string;
 
     /**
      * @throws UndecryptableSecretException when the value is corrupt or was encrypted under another APP_SECRET

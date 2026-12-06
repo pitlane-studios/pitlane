@@ -27,6 +27,13 @@ interface InstanceSettingsRepositoryInterface extends ObjectRepository
     public function findSingleton(): ?InstanceSettings;
 
     /**
+     * Inserts the settings row with the entity's defaults unless it already exists. A single
+     * statement outside the unit of work: concurrent first reads cannot collide, and nothing else
+     * pending in the entity manager is flushed.
+     */
+    public function insertDefaultsIfMissing(): void;
+
+    /**
      * Persists the settings and flushes them to the database.
      */
     public function save(InstanceSettings $instanceSettings): void;

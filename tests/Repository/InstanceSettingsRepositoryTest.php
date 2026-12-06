@@ -66,6 +66,34 @@ final class InstanceSettingsRepositoryTest extends KernelTestCase
         self::assertSame(SmtpEncryption::Tls, $reloaded->getSmtpEncryption());
     }
 
+    public function test_insert_defaults_if_missing_creates_the_row_with_the_entity_defaults(): void
+    {
+        $this->instanceSettingsRepository->insertDefaultsIfMissing();
+
+        $inserted = $this->instanceSettingsRepository->findSingleton();
+        self::assertInstanceOf(InstanceSettings::class, $inserted);
+        self::assertSame(InstanceSettings::SINGLETON_ID, $inserted->getId());
+        self::assertSame(InstanceSettings::DEFAULT_COMMUNITY_NAME, $inserted->getCommunityName());
+        self::assertSame('en', $inserted->getDefaultLocale());
+        self::assertSame(date_default_timezone_get(), $inserted->getTimezone());
+        self::assertFalse($inserted->isStatusPageEnabled());
+        self::assertSame(SmtpEncryption::StartTls, $inserted->getSmtpEncryption());
+        self::assertNull($inserted->getAddress());
+        self::assertNull($inserted->getSmtpHost());
+    }
+
+    public function test_insert_defaults_if_missing_keeps_an_existing_row(): void
+    {
+        $this->instanceSettingsRepository->save(new InstanceSettings()->setCommunityName('Night Racers'));
+        $this->entityManager->clear();
+
+        $this->instanceSettingsRepository->insertDefaultsIfMissing();
+
+        $kept = $this->instanceSettingsRepository->findSingleton();
+        self::assertInstanceOf(InstanceSettings::class, $kept);
+        self::assertSame('Night Racers', $kept->getCommunityName());
+    }
+
     /**
      * @throws Exception
      */

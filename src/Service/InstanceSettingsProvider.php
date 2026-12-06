@@ -17,6 +17,7 @@ use App\Entity\InstanceSettings;
 use App\Exception\UndecryptableSecretException;
 use App\Repository\InstanceSettingsRepositoryInterface;
 use Override;
+use SensitiveParameter;
 
 final readonly class InstanceSettingsProvider implements InstanceSettingsProviderInterface
 {
@@ -34,8 +35,9 @@ final readonly class InstanceSettingsProvider implements InstanceSettingsProvide
             return $instanceSettings;
         }
 
-        $instanceSettings = new InstanceSettings();
-        $this->instanceSettingsRepository->save($instanceSettings);
+        $this->instanceSettingsRepository->insertDefaultsIfMissing();
+        $instanceSettings = $this->instanceSettingsRepository->findSingleton();
+        \assert($instanceSettings instanceof InstanceSettings);
 
         return $instanceSettings;
     }
@@ -47,7 +49,7 @@ final readonly class InstanceSettingsProvider implements InstanceSettingsProvide
     }
 
     #[Override]
-    public function changeSmtpPassword(InstanceSettings $instanceSettings, ?string $plainPassword): void
+    public function changeSmtpPassword(InstanceSettings $instanceSettings, #[SensitiveParameter] ?string $plainPassword): void
     {
         $instanceSettings->setSmtpPasswordEncrypted(
             null === $plainPassword ? null : $this->secretCipher->encrypt($plainPassword),

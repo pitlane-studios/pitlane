@@ -21,9 +21,9 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
- * Installation-wide configuration, stored as a single row. The primary key is fixed, so the
- * database itself refuses a second row; read it through InstanceSettingsProviderInterface, which
- * creates it with these defaults on first use.
+ * Installation-wide configuration, stored as a single row: every instance carries the fixed primary
+ * key SINGLETON_ID, so a second instance can only ever collide with the first. Read it through
+ * InstanceSettingsProviderInterface, which creates it with these defaults on first use.
  */
 #[ORM\Entity(repositoryClass: InstanceSettingsRepository::class)]
 #[ORM\Table(name: 'instance_settings')]

@@ -14,9 +14,14 @@ declare(strict_types=1);
 namespace App\Tests\Service;
 
 use App\Entity\InstanceSettings;
+use App\Entity\User;
 use App\Enum\SmtpEncryption;
+use App\Enum\UserRole;
 use App\Exception\UndecryptableSecretException;
+use App\Repository\InstanceSettingsRepositoryInterface;
+use App\Service\InstanceSettingsProvider;
 use App\Service\InstanceSettingsProviderInterface;
+use App\Service\SecretCipherInterface;
 use App\Tests\Support\ResetsDatabase;
 use Doctrine\DBAL\Exception;
 use Doctrine\ORM\EntityManagerInterface;
@@ -61,6 +66,35 @@ final class InstanceSettingsProviderTest extends KernelTestCase
         self::assertSame('en', $reloaded->getDefaultLocale());
         self::assertFalse($reloaded->isStatusPageEnabled());
         self::assertSame(SmtpEncryption::StartTls, $reloaded->getSmtpEncryption());
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function test_get_on_an_empty_database_flushes_nothing_else_pending(): void
+    {
+        $this->entityManager->persist(new User('pending@pitlane.test', UserRole::Operator));
+
+        $this->instanceSettingsProvider->get();
+
+        self::assertSame(1, $this->countRows());
+        self::assertSame(0, $this->entityManager->getConnection()->fetchOne(
+            'SELECT COUNT(*) FROM users WHERE email = :email',
+            ['email' => 'pending@pitlane.test'],
+        ));
+        $this->entityManager->clear();
+    }
+
+    public function test_get_inserts_nothing_when_the_row_already_exists(): void
+    {
+        $existing = new InstanceSettings();
+        $instanceSettingsRepository = $this->createMock(InstanceSettingsRepositoryInterface::class);
+        $instanceSettingsRepository->method('findSingleton')->willReturn($existing);
+        $instanceSettingsRepository->expects(self::never())->method('insertDefaultsIfMissing');
+
+        $instanceSettingsProvider = new InstanceSettingsProvider($instanceSettingsRepository, self::createStub(SecretCipherInterface::class));
+
+        self::assertSame($existing, $instanceSettingsProvider->get());
     }
 
     /**

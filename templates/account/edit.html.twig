@@ -20,6 +20,10 @@
             <p class="mt-1 text-sm text-muted">{{ app.user.userIdentifier }}</p>
         </div>
 
+        {% if impersonating %}
+            <p class="mb-6 rounded-md border border-border bg-surface px-4 py-3 text-sm text-muted">This account is read-only while you impersonate it: only its owner can change it. To manage it, exit impersonation and go through Users.</p>
+        {% endif %}
+
         {{ form_start(profileForm, {attr: {class: 'mb-8 flex flex-col gap-6'}}) }}
             {{ form_errors(profileForm) }}
 
@@ -31,7 +35,7 @@
             </fieldset>
 
             <div class="flex items-center justify-end gap-3">
-                <button type="submit" class="rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white hover:opacity-90">Save profile</button>
+                <button type="submit"{% if impersonating %} disabled{% endif %} class="rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50">Save profile</button>
             </div>
         {{ form_end(profileForm) }}
 
@@ -45,14 +49,14 @@
 
             <fieldset class="flex flex-col gap-4 rounded-lg border border-border bg-surface p-5">
                 <legend class="px-1 text-sm font-semibold uppercase tracking-wide text-muted">Password</legend>
-                {{ ui.field(form.currentPassword, 'Current password', 'Required to confirm any change on this page.') }}
+                {{ ui.field(form.currentPassword, 'Current password', 'Required to change your email or password.') }}
                 {{ ui.field(form.newPassword.first, 'New password', 'Leave blank to keep the current password. At least 12 characters otherwise.') }}
                 {{ ui.field(form.newPassword.second, 'Repeat new password', null) }}
                 {{ form_errors(form.newPassword) }}
             </fieldset>
 
             <div class="flex items-center justify-end gap-3">
-                <button type="submit" class="rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white hover:opacity-90">Save changes</button>
+                <button type="submit"{% if impersonating %} disabled{% endif %} class="rounded-md bg-brand px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50">Save changes</button>
             </div>
         {{ form_end(form) }}
     </div>
