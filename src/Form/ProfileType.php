@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace App\Form;
 
 use App\Dto\ProfileFormData;
+use App\EventListener\LocaleListener;
 use App\Service\InstanceSettingsProviderInterface;
 use Override;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -46,7 +47,12 @@ final class ProfileType extends AbstractType
     #[Override]
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
+        // The language a user without a preference really gets: the instance default while it is
+        // enabled, else the fallback (as LocaleListener resolves it).
         $instanceLocale = $this->instanceSettingsProvider->get()->getDefaultLocale();
+        if (!\in_array($instanceLocale, $this->enabledLocales, true)) {
+            $instanceLocale = LocaleListener::FALLBACK_LOCALE;
+        }
 
         // Field labels live in the Twig template. Languages are named in their own language, and
         // the empty choice names the instance language a user without a preference gets.

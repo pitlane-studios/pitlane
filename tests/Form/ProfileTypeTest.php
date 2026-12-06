@@ -108,7 +108,10 @@ final class ProfileTypeTest extends TypeTestCase
 
     public function test_the_locale_is_optional_with_an_instance_default_placeholder(): void
     {
-        $formView = $this->factory->create(ProfileType::class)->createView();
+        $formFactory = Forms::createFormFactoryBuilder()
+            ->addExtension(new PreloadedExtension([new ProfileType(['en', 'fr'], $this->instanceSettingsProvider('fr'))], []))
+            ->getFormFactory();
+        $formView = $formFactory->create(ProfileType::class)->createView();
 
         self::assertFalse($formView['locale']->vars['required']);
 
@@ -116,6 +119,18 @@ final class ProfileTypeTest extends TypeTestCase
         self::assertInstanceOf(TranslatableMessage::class, $placeholder);
         self::assertSame('Same as the instance (%language%)', $placeholder->getMessage());
         self::assertSame(['%language%' => 'français'], $placeholder->getParameters());
+    }
+
+    public function test_the_placeholder_names_the_fallback_language_when_the_instance_default_is_not_enabled(): void
+    {
+        $formFactory = Forms::createFormFactoryBuilder()
+            ->addExtension(new PreloadedExtension([new ProfileType(['en', 'fr'], $this->instanceSettingsProvider('de'))], []))
+            ->getFormFactory();
+        $formView = $formFactory->create(ProfileType::class)->createView();
+
+        $placeholder = $formView['locale']->vars['placeholder'];
+        self::assertInstanceOf(TranslatableMessage::class, $placeholder);
+        self::assertSame(['%language%' => 'English'], $placeholder->getParameters());
     }
 
     /**

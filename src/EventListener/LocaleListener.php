@@ -38,7 +38,7 @@ final readonly class LocaleListener
 
     public const string SESSION_KEY = '_locale';
 
-    private const string FALLBACK_LOCALE = 'en';
+    public const string FALLBACK_LOCALE = 'en';
 
     /**
      * @param list<string> $enabledLocales
