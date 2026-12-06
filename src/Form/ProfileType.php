@@ -23,6 +23,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\Intl\Languages;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Translation\TranslatableMessage;
 
 /**
  * The /account profile: display name, driver code and interface language, saved without the
@@ -57,8 +58,12 @@ final class ProfileType extends AbstractType
                     array_map(static fn (string $locale): string => Languages::getName($locale, $locale), $this->enabledLocales),
                     $this->enabledLocales,
                 ),
+                // Each language is named in itself, never translated.
+                'choice_translation_domain' => false,
                 'required' => false,
-                'placeholder' => \sprintf('Same as the instance (%s)', Languages::getName($instanceLocale, $instanceLocale)),
+                'placeholder' => new TranslatableMessage('Same as the instance (%language%)', [
+                    '%language%' => Languages::getName($instanceLocale, $instanceLocale),
+                ]),
             ]);
     }
 

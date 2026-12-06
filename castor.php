@@ -221,6 +221,8 @@ function runCodeQualityTools(bool $fixMode = false): void
     run('docker run --rm -v "$(pwd):/workdir" davidanson/markdownlint-cli2 "docs/**/*.md"');
     run('docker compose exec app composer normalize'.($fixMode ? '' : ' --dry-run'));
     run('docker compose exec app bin/console doctrine:schema:validate');
+    // Fails (exit 65) when a string used in a template or in code has no French translation.
+    run('docker compose exec app bin/console debug:translation fr --only-missing');
     runCsFixer($fixMode);
     runRector($fixMode);
     runPhpStan();

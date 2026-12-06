@@ -90,7 +90,7 @@ final class InstanceSettingsValidationTest extends KernelTestCase
         yield 'whitespace community name' => [new InstanceSettings()->setCommunityName('   '), 'communityName'];
         yield 'community name too long' => [new InstanceSettings()->setCommunityName(str_repeat('a', 61)), 'communityName'];
         yield 'empty locale' => [new InstanceSettings()->setDefaultLocale(''), 'defaultLocale'];
-        yield 'disabled locale' => [new InstanceSettings()->setDefaultLocale('fr'), 'defaultLocale'];
+        yield 'disabled locale' => [new InstanceSettings()->setDefaultLocale('de'), 'defaultLocale'];
         yield 'empty timezone' => [new InstanceSettings()->setTimezone(''), 'timezone'];
         yield 'invalid timezone' => [new InstanceSettings()->setTimezone('Mars/Olympus'), 'timezone'];
         yield 'address with path' => [new InstanceSettings()->setAddress('https://race.example.org/pitlane'), 'address'];
