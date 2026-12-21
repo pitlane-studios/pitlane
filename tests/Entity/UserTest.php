@@ -136,6 +136,16 @@ final class UserTest extends TestCase
         self::assertTrue($user->getAssignedServers()->contains($server));
     }
 
+    public function test_assigned_servers_are_reindexed_as_a_list(): void
+    {
+        $user = new User('operator@pitlane.test', UserRole::Operator);
+        $server = $this->createServer();
+
+        $user->setAssignedServers(['picked' => $server]);
+
+        self::assertSame([0 => $server], $user->getAssignedServers()->toArray());
+    }
+
     public function test_roles_include_role_specific_and_default_role(): void
     {
         $user = new User('admin@pitlane.test', UserRole::Admin);
