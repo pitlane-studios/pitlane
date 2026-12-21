@@ -258,8 +258,10 @@ Quality bar, enforced in CI:
 Run the checks locally through Castor:
 
 ```bash
-castor lint       # every gate, tests and Infection included
+castor lint       # static checks: style, Rector, PHPStan, schema, translations
 castor lint:fix   # same, auto-fixing where possible
+castor test       # PHPUnit with the 100% coverage gate, then Infection
+castor check      # every CI gate: lint, then test
 castor phpunit    # tests with the 100% coverage gate
 castor infection  # mutation testing
 ```
