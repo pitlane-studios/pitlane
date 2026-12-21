@@ -30,8 +30,10 @@ Task automation goes through Castor:
 - `castor tailwind` — watch and rebuild the Tailwind CSS during development
 - `castor fixtures` — reset the database and load dev fixtures (see `.claude/rules/fixtures.md`); `castor fixtures:append` loads without resetting
 - `castor content:seed` — fill `AC_CONTENT_DIR` with non-copyright placeholder AC content (cars, tracks, weather) for local dev
-- `castor lint` — run every gate in check mode: markdownlint on `docs/`, `composer normalize`, `doctrine:schema:validate`, the missing French translation check, CS Fixer, Rector, PHPStan (max), then PHPUnit with the coverage gate and Infection
+- `castor lint` — static checks only: markdownlint on `docs/`, `composer normalize`, `doctrine:schema:validate`, the missing French translation check, CS Fixer, Rector, PHPStan (max)
 - `castor lint:fix` — same, auto-fixing `composer normalize`, CS Fixer and Rector (PHPStan stays read-only)
+- `castor test` — PHPUnit with the coverage gate, then Infection
+- `castor check` — every CI gate: `lint`, then `test`
 - `castor phpstan` / `castor cs` / `castor rector` — run one tool on its own (each has a `:fix` variant where fixing applies)
 - `castor phpunit` — full test run with the 100% coverage gate; `castor phpunit:no-coverage` skips the gate
 - `castor infection` — mutation testing; `castor infection:diff` limits it to lines changed against `main`

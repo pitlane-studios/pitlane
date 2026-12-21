@@ -107,16 +107,33 @@ function fixturesAppend(): void
     loadFixtures(appendMode: true);
 }
 
-#[AsTask(name: 'lint', description: 'Check code style and analyze code')]
+#[AsTask(name: 'lint', description: 'Check code style and analyze code, without the tests')]
 function lint(): void
 {
     runCodeQualityTools();
+    io()->success('Linting complete.');
 }
 
-#[AsTask(name: 'lint:fix', description: 'Fix code style and apply refactorings')]
+#[AsTask(name: 'lint:fix', description: 'Fix code style and apply refactorings, without the tests')]
 function fix(): void
 {
     runCodeQualityTools(fixMode: true);
+    io()->success('Fixing complete.');
+}
+
+#[AsTask(name: 'test', description: 'Run PHPUnit with the 100% coverage gate, then Infection')]
+function test(): void
+{
+    runTests();
+    io()->success('Tests complete.');
+}
+
+#[AsTask(name: 'check', description: 'Run every CI gate: lint, then the tests')]
+function check(): void
+{
+    runCodeQualityTools();
+    runTests();
+    io()->success('Every gate passed.');
 }
 
 #[AsTask(name: 'phpstan', description: 'Run PHPStan static analysis')]
@@ -228,10 +245,12 @@ function runCodeQualityTools(bool $fixMode = false): void
     runCsFixer($fixMode);
     runRector($fixMode);
     runPhpStan();
+}
+
+function runTests(): void
+{
     runPhpunitTestsWithCoverageCheck();
     runInfection();
-
-    io()->success($fixMode ? 'Fixing complete.' : 'Linting complete.');
 }
 
 function runPhpStan(): void
