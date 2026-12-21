@@ -158,15 +158,18 @@ final class UserFormDataTest extends TestCase
     }
 
     /**
-     * The validator invokes the callback through reflection, which ignores visibility, so only a
-     * direct call proves the method stays public.
+     * The validator invokes the callbacks through reflection, which ignores visibility, so only a
+     * direct call proves the methods stay public.
      */
-    public function test_the_driver_code_callback_can_be_called_directly(): void
+    public function test_the_validation_callbacks_can_be_called_directly(): void
     {
         $executionContext = $this->createMock(ExecutionContextInterface::class);
         $executionContext->expects(self::never())->method('buildViolation');
+        $userFormData = $this->createFormData();
 
-        $this->createFormData()->validateDriverCode($executionContext);
+        $userFormData->validatePassword($executionContext);
+        $userFormData->validateDriverCode($executionContext);
+        $userFormData->validateRole($executionContext);
     }
 
     #[DataProvider('provideMalformedCodes')]
