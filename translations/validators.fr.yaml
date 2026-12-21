@@ -38,3 +38,6 @@
 
 # Instance settings
 'Enter only a scheme and a host, without a path.': 'Saisissez seulement un schéma et un hôte, sans chemin.'
+
+# Symfony Form's default invalid_message, which Symfony ships without a French translation
+'The value {{ value }} is not valid.': 'La valeur {{ value }} n’est pas valide.'

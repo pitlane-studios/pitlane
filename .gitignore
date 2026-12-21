@@ -26,6 +26,7 @@
 *.swp
 node_modules/
 .php-cs-fixer.cache
+/config/schema.json
 ###< local ###
 
 ###> friendsofphp/php-cs-fixer ###

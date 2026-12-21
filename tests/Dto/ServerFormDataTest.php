@@ -28,6 +28,7 @@ use ReflectionProperty;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintValidatorFactory;
 use Symfony\Component\Validator\ConstraintValidatorInterface;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 use Symfony\Component\Validator\Validation;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
@@ -452,6 +453,20 @@ final class ServerFormDataTest extends TestCase
         $serverFormData->password = 'shared-secret';
 
         self::assertContains('adminPassword: The admin password must differ from the join password.', $this->violations($serverFormData));
+    }
+
+    /**
+     * The validator invokes the callbacks through reflection, which ignores visibility, so only a
+     * direct call proves the methods stay public.
+     */
+    public function test_the_validation_callbacks_can_be_called_directly(): void
+    {
+        $executionContext = $this->createMock(ExecutionContextInterface::class);
+        $executionContext->expects(self::never())->method('buildViolation');
+        $serverFormData = $this->validFormData();
+
+        $serverFormData->validatePorts($executionContext);
+        $serverFormData->validateAdminPassword($executionContext);
     }
 
     public function test_an_installed_track_car_and_weather_raise_no_choice_violation(): void
