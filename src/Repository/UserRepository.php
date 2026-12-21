@@ -18,6 +18,7 @@ use App\Enum\UserRole;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Override;
+use SortDirection;
 use Symfony\Component\Security\Core\Exception\UnsupportedUserException;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 
@@ -79,7 +80,7 @@ class UserRepository extends ServiceEntityRepository implements UserRepositoryIn
         $users = $this->createQueryBuilder('u')
             ->addSelect('assignedServers')
             ->leftJoin('u.assignedServers', 'assignedServers')
-            ->orderBy('u.email', 'ASC')
+            ->orderBy('u.email', SortDirection::Ascending)
             ->getQuery()
             ->getResult();
 
