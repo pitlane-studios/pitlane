@@ -19,6 +19,7 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\Query\Expr\Join;
 use Doctrine\Persistence\ManagerRegistry;
 use Override;
+use SortDirection;
 
 /**
  * @extends ServiceEntityRepository<Server>
@@ -63,10 +64,10 @@ class ServerRepository extends ServiceEntityRepository implements ServerReposito
         // User association with DQL's MEMBER OF operator.
         /** @var list<Server> $servers */
         $servers = $this->createQueryBuilder('server')
-            ->innerJoin(User::class, 'assignee', Join::WITH, 'server MEMBER OF assignee.assignedServers')
+            ->innerJoin(User::class, 'assignee', Join::ON, 'server MEMBER OF assignee.assignedServers')
             ->where('assignee = :user')
             ->setParameter('user', $user)
-            ->orderBy('server.name', 'ASC')
+            ->orderBy('server.name', SortDirection::Ascending)
             ->getQuery()
             ->getResult();
 
